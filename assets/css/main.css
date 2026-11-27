@@ -390,13 +390,14 @@ a.install-card:hover { outline: 2px solid var(--ink); }
 .tile-meta { font: 13px/1.4 var(--font-mono); color: var(--muted); }
 
 .references { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }
-.ref { background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.ref { background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .ref-chrome { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .ref-chrome span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .ref-chrome code { margin-left: 10px; font: 12px/1 var(--font-mono); color: var(--muted); background: var(--surface-2); padding: 5px 10px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
 .ref-body { padding: 24px; display: grid; gap: 10px; flex: 1; align-content: start; }
-.ref-name { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: 1.85rem; line-height: 1.05; color: var(--ink); }
+/* Site names are long unbreakable words (theartofkubernetes.com): shrink on phones, break as a last resort. */
+.ref-name { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(1.45rem, 1rem + 2.5vw, 1.85rem); line-height: 1.05; color: var(--ink); overflow-wrap: anywhere; }
 .ref-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 13px/1.5 var(--font-mono); color: var(--muted); }
 .ref-link { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); text-underline-offset: 3px; justify-self: start; }
 

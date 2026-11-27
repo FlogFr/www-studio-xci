@@ -1,4 +1,5 @@
-# IV Web — references. One entry per site, newest first.
+# IV Web — references. One entry per site: sites made for others first, then
+# my own sites.
 #
 #   - name: Nom du site            (required)
 #     url: https://exemple.fr/     (required)
@@ -7,9 +8,36 @@
 #     kind: Site vitrine           (vitrine, boutique, documentation, landing…)
 #     stack: [Jekyll, GitHub Pages]
 #     text: Une ou deux phrases : le besoin, ce qui a été livré.
-#     image: /assets/img/web/exemple.webp   (optional screenshot, 16:10)
+#     image: /assets/img/web/<slug>.webp   (1280 × 800 capture, scripts/web/)
+#     alt: Ce que montre la capture.
 #
-# TODO: add the sites made for friends and associations (see claude/docs/content-status.md).
+# TODO: year and stack of each site (see claude/docs/content-status.md).
+
+- name: emrire.fr
+  url: https://emrire.fr/
+  for: Ém. Rire
+  kind: Site vitrine
+  text: >-
+    Le site d'une kinésiologue et communicante animalière nantaise : ses deux
+    accompagnements, qui elle est, les infos et tarifs, et la prise de
+    rendez-vous.
+  image: /assets/img/web/emrire.webp
+  alt: >-
+    Accueil d'emrire.fr : le titre « Communication & kinésiologie animale pour
+    un quotidien apaisé » à côté de la photo d'une femme qui caresse un cheval.
+
+- name: pouleup.org
+  url: https://pouleup.org/
+  for: Association POULE UP
+  kind: Site d'association · Festival
+  text: >-
+    Le site d'une association nantaise qui organise un festival de musique
+    chaque année et des soirées toute l'année : festival et billetterie,
+    évènements, album photos, contact.
+  image: /assets/img/web/pouleup.webp
+  alt: >-
+    Accueil de pouleup.org : le logo POULE UP en boule à facettes sur une vue
+    aérienne du festival au coucher du soleil.
 
 - name: studio-xci.fr
   url: https://studio-xci.fr/
@@ -19,6 +47,10 @@
   text: >-
     Ce site : cinq univers, cinq identités graphiques, des pages statiques
     rapides et pensées pour le référencement.
+  image: /assets/img/web/studio-xci.webp
+  alt: >-
+    Accueil de studio-xci.fr : le titre « Studio XCI » en très grandes
+    lettres et l'équation XC + I = XCI.
 
 - name: infratelier.com
   url: https://infratelier.com/
@@ -27,6 +59,10 @@
   text: >-
     Le site de mon activité freelance : formations Cloud, Kubernetes et Linux,
     accompagnement et audit d'infrastructure.
+  image: /assets/img/web/infratelier.webp
+  alt: >-
+    Accueil d'infratelier.com : « L'infrastructure Cloud & Linux sur
+    mesure, de A à Z. » à côté d'un portrait dessiné.
 
 - name: theartofkubernetes.com
   url: https://theartofkubernetes.com/
@@ -35,6 +71,10 @@
   text: >-
     La vitrine du livre : présentation, sommaire, chapitre offert par e-mail
     et lien d'achat.
+  image: /assets/img/web/theartofkubernetes.webp
+  alt: >-
+    Accueil de theartofkubernetes.com : la présentation du livre, le
+    bouton d'achat et la couverture.
 
 - name: hydrocamp.fr
   url: https://hydrocamp.fr/

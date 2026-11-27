@@ -18,6 +18,9 @@
   displayed width (600 px phones, 1600 px desktop windows), phone status and
   navigation bars cropped out, in `assets/img/<project>/`, through
   `shots.html`.
+- IV Web captures: `scripts/web/make-shots.sh` only (1280 × 800 WebP of the
+  live home page, dialogs dismissed, never retouched), with an `alt` in
+  `_data/web.yml` that says what the capture shows.
 - Link between projects whenever it is natural (`related:` front matter and in
   the text). Cross-list a project in a second universe with `also_in:`.
 - Keep the site fast: one CSS file, no JS framework, fonts with

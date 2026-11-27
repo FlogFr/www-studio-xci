@@ -16,3 +16,6 @@ scripts/pavillon/render/stl/
 scripts/pavillon/render/*.png
 scripts/pavillon/out/
 scripts/pavillon/__pycache__/
+
+# IV Web screenshots: raw captures
+scripts/web/out/

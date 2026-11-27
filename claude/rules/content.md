@@ -8,7 +8,8 @@
   - II Logiciel — tech peers and recruiters: precise, factual.
   - III Motion — portfolio: show the result first, the making-of after.
   - IV Web — professional references (LinkedIn, friends, associations): client,
-    need, what was delivered, link.
+    need, what was delivered, link. Sites made for others come before
+    Florian's own, and every reference shows a capture of its home page.
   - V Others — personal projects and notes (shaping, composites…).
 - No visible placeholders on the live site (`[DATE]`, `[LICENCE]`, "lorem").
   Leave the element out and log the missing fact in

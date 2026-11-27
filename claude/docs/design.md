@@ -85,6 +85,12 @@ III, IV and V are code-side designs, pending real mockups.
   radius; mono caption. A single phone can float right (250 px, max 38 %)
   beside the text; `h2` clears the float. Rows: phones 150–230 px wide; a
   desktop + phone row is 3.2 fr / 1 fr.
+- IV Web reference cards: a browser chrome bar (three dots + host) over a
+  16:10 capture of the site's home page as seen in a 1280 × 800 window
+  (`object-fit: cover`, top), then kind, name, text, "Pour :" and stack, and
+  the link. The site name shrinks on phones and may break before the domain
+  dot (`<wbr>`), never inside a word unless nothing else fits. A card without
+  `image` shows the chrome bar only.
 - App icon above the kicker (88 px, 22 % radius, 1 px `--line` ring).
 - `<kbd>` keys: mono, `--surface` fill, 2 px bottom border.
 - Install cards can carry a `note` line under the formats.

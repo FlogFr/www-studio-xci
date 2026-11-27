@@ -5,11 +5,12 @@
   <li class="ref">
     <div class="ref-chrome" aria-hidden="true"><span></span><span></span><span></span><code>{{ host }}</code></div>
     {%- if s.image %}
-    <img class="ref-shot" src="{{ s.image | relative_url }}" alt="Capture d'écran de {{ s.name }}" width="1280" height="800" loading="lazy">
+    {%- capture shot_alt %}Capture d’écran de {{ s.name }}{% endcapture %}
+    <img class="ref-shot" src="{{ s.image | relative_url }}" alt="{{ s.alt | default: shot_alt | strip | escape }}" width="1280" height="800" loading="lazy" decoding="async">
     {%- endif %}
     <div class="ref-body">
       <p class="card-kicker">{{ s.kind }}{% if s.year %} · {{ s.year }}{% endif %}</p>
-      <h3 class="ref-name">{{ s.name }}</h3>
+      <h3 class="ref-name">{{ s.name | replace: ".", "<wbr>." }}</h3>
       <p class="ref-text">{{ s.text }}</p>
       <p class="ref-meta">
         {%- if s.for %}<span>Pour : {{ s.for }}</span>{% endif %}

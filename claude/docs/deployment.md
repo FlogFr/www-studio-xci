@@ -59,6 +59,16 @@ live elsewhere (the existing cards use DejaVu Sans Bold for the titles).
   ~12 s for the start-up toast to go, grab the 1781 × 900 window with
   `import -window root` + crop, resize to 1600 px wide WebP (`-quality 85`).
 
+### IV Web reference screenshots
+
+`scripts/web/make-shots.sh [slug …]` captures the top of each site's home page
+(1280 × 800 window at 2×, Playwright) and writes
+`assets/img/web/<slug>.webp` (1280 × 800). The sites are listed in
+`scripts/web/sites.json` with their per-site tweaks (dialogs to pre-dismiss,
+wait time). The session needs network access to the sites: the
+`www-studio-xci` cloud environment allows the six hosts. Rerun it after a
+site's redesign.
+
 ### Horn article (charts, plan, renders, STL)
 
 Everything comes from `scripts/pavillon/` (Python; dependencies and commands

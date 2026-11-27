@@ -1,0 +1,12 @@
+[
+  { "slug": "emrire", "url": "https://emrire.fr/" },
+  { "slug": "pouleup", "url": "https://pouleup.org/", "wait": 4000 },
+  { "slug": "studio-xci", "url": "https://studio-xci.fr/" },
+  {
+    "slug": "infratelier",
+    "url": "https://infratelier.com/",
+    "localStorage": { "infratelier:book-dialog:closed-at": "now" }
+  },
+  { "slug": "theartofkubernetes", "url": "https://theartofkubernetes.com/" },
+  { "slug": "hydrocamp", "url": "https://hydrocamp.fr/" }
+]

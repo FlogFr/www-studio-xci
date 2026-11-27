@@ -12,7 +12,7 @@ each with its own visual identity.
 | I | Son | `/son/` | MereDSP206 app, the sound system, the constant-directivity horn (B&C DE750TN on a 3D-printed OS-SE waveguide) | Public / DJs / DSP 206 owners — MereDSP206 is promoted |
 | II | Logiciel | `/logiciel/` | Free software, Linux, infrastructure, *The Art Of Kubernetes* book, Infratelier | Tech peers, recruiters, training clients |
 | III | Motion | `/motion/` | Blender, 2D/3D animation, renders | Portfolio |
-| IV | Web | `/web/` | Websites made for friends, associations and own projects | Professional references (LinkedIn) |
+| IV | Web | `/web/` | Websites made for others (emrire.fr, pouleup.org) and own sites (studio-xci.fr, infratelier.com, theartofkubernetes.com, hydrocamp.fr) | Professional references (LinkedIn) |
 | V | Others | `/others/` | Shaping (foils, boards, composites — hydrocamp.fr) and anything else | Curious visitors, makers |
 
 ## The name

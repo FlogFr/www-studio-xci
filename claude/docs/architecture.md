@@ -10,7 +10,7 @@ No JavaScript, one stylesheet, Google Fonts.
 ```
 _config.yml            site settings, collections, front-matter defaults, plugins
 _data/universes.yml    universe registry: id, numeral, name, url, tagline, description, links
-_data/web.yml          IV Web references (one entry per site)
+_data/web.yml          IV Web references (one entry per site, image + alt)
 _layouts/
   default.html         HTML shell; <body data-universe="…"> selects the theme
   home.html            hub: hero, one themed panel per universe, latest articles, "Ailleurs"
@@ -31,10 +31,11 @@ index.md  404.html  robots.txt  CNAME  favicon.ico
 assets/css/main.css    all styles (tokens per universe, see design.md)
 assets/img/            favicon.svg, favicon-32.png, apple-touch-icon.png, logo.png, og/*.png
 assets/img/<project>/  a project's own images (meredsp206/: icon, screenshots;
-                       pavillon/: charts, plan, renders)
+                       pavillon/: charts, plan, renders; web/: reference captures)
 assets/files/<project>/ downloadable files (pavillon/: STL zip, baffle template SVG)
 scripts/make-images.sh regenerates favicon/logo/og images (ImageMagick)
 scripts/pavillon/      horn geometry, BEM simulation, charts, plan, STL (Python, see its README)
+scripts/web/           IV Web reference screenshots (Playwright, see its README)
 Gemfile Makefile .claude/launch.json   local preview tooling
 ```
 
@@ -46,7 +47,10 @@ Excluded from the build: `CLAUDE.md`, `claude/`, `design/`, `scripts/`,
 - The universe id (`son`, `logiciel`, `motion`, `web`, `others`) is at once the
   collection name, the URL prefix, the index folder and the CSS theme key.
 - IV Web has no collection: its list comes from `_data/web.yml`
-  (`list_style: references`). III Motion uses `list_style: gallery`. The others
+  (`list_style: references`): sites made for others first, then Florian's
+  own. Each entry has `name`, `url`, `for`, `kind`, `text`, and optionally
+  `year`, `stack`, `image` (`assets/img/web/<slug>.webp`) and `alt`; the hub
+  panel shows the first four. III Motion uses `list_style: gallery`. The others
   use rows.
 - Adding a universe: entry in `_data/universes.yml`, collection + default in
   `_config.yml`, `<id>/index.md`, a font set in `_includes/fonts.html`, a theme

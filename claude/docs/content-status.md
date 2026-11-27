@@ -12,7 +12,7 @@
 | `/logiciel/` | live | free-software / Linux / infra projects to list |
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
 | `/motion/` | live, empty gallery | every render (thumbnail 16:9, video link, software, year) |
-| `/web/` | live | sites made for friends and associations (name, URL, for whom, year, stack, screenshot) |
+| `/web/` | live, six references with home-page captures | year and stack of each site (only studio-xci.fr has a stack), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
 | `/others/` | live | — |
 | `/others/shaper/` | live | materials actually used, process details, photos |
 
@@ -26,10 +26,11 @@
    once published.
 2. "Mere pour Ardour 9" (VST / LV2) appears in the MereDSP206 mockup as a
    related article: is it a real project to document in I Son?
-3. IV Web: did you build infratelier.com, theartofkubernetes.com and
-   hydrocamp.fr yourself? They are listed as your own sites; remove any you
-   did not make.
-4. Which friends' / associations' sites can be listed publicly?
+3. IV Web: year and stack (generator, hosting) of each site. Is hydrocamp.fr
+   online? It answered HTTP 502 to the capture machine, so its card has no
+   screenshot yet. Settled: emrire.fr and pouleup.org are sites Florian made
+   for others; the four own sites are his projects too.
+4. Other friends' / associations' sites to list publicly?
 5. Free-software / Linux / infrastructure projects for II Logiciel: names and links.
 6. Public contact (e-mail, LinkedIn URL) to add to the footer and to the
    Person JSON-LD `sameAs`.
@@ -61,6 +62,11 @@
   English edition in progress.
 - infratelier.com — Infratelier SASU, Nantes, tagline, trainings.
 - hydrocamp.fr — « Atelier Amateur de Shape Nantais », boards and accessories, MPCNC.
+- emrire.fr and pouleup.org — Florian's brief (he made both). Client, kind
+  and contents from their home pages (title, menu, footer, JSON-LD): Ém. Rire,
+  animal communication and kinesiology in Nantes; Association POULE UP,
+  Nantes, yearly music festival and parties, ticketing on HelloAsso.
+- IV Web screenshots — real captures of each home page by `scripts/web/`.
 - Florian's brief — XCI = 91, the five universes, Thomann's agreement, horn
   targets (80° H × 40° V, 800 Hz or 1 kHz).
 - Horn article: Keele's rule of thumb (mouth ≈ 25 400 / (angle × f)) and
