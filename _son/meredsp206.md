@@ -89,7 +89,13 @@ shots:
     w: 600
     h: 1205
     alt: "MereDSP206 sous Android, écran Console : InA, InB, Out1 et Out2 avec vumètre, gain, boutons Ø et Mute, et source InA ou InB des sorties"
-    caption: Android · Console
+    caption: Android · Console (mode démo)
+  console-sono:
+    src: /assets/img/meredsp206/android-console-sono.webp
+    w: 600
+    h: 1205
+    alt: "Écran Console sous Android avec le programme de ma sono : LowMidL (Out2) et HighMidL (Out3, gain −3,0 dB) reçoivent InA et InB, SubR (Out4) reçoit InB seul et est coupé, LowMidR (Out5) est coupé"
+    caption: Android · Console de ma sono
   appareil:
     src: /assets/img/meredsp206/android-appareil.webp
     w: 600
@@ -102,6 +108,12 @@ shots:
     h: 1205
     alt: "Écran Canal sous Android, voie InA : courbe de l'égaliseur paramétrique à 8 bandes, bande 1 sélectionnée, type Peak, fréquence 50,8 Hz, gain 0 dB"
     caption: Canal · InA, 8 bandes
+  canal-ina-delai:
+    src: /assets/img/meredsp206/android-canal-ina-delai.webp
+    w: 600
+    h: 1205
+    alt: "Écran Canal sous Android, voie InA du programme de ma sono (onglets InA, InB, SubL, LowMidL, HighMidL) : polarité normale, délai 0,00 ms, unité de délai ms pour tout l'appareil, puis la courbe de l'égaliseur paramétrique à 8 bandes, plate au milieu, qui retombe aux deux extrémités"
+    caption: Canal · InA, délai et égaliseur
   canal-out1:
     src: /assets/img/meredsp206/android-canal-out1.webp
     w: 600
@@ -120,7 +132,13 @@ shots:
     w: 600
     h: 1205
     alt: "Écran Presets sous Android : programme en cours Default Preset chargé depuis F00, boutons de fichier, envoi du programme, et liste F00, U01 à U05 avec Load et Store"
-    caption: Android · Presets
+    caption: Android · Presets (mode démo)
+  presets-sono:
+    src: /assets/img/meredsp206/android-presets-sono.webp
+    w: 600
+    h: 1205
+    alt: "Écran Presets sous Android, hors ligne : programme en cours One Stack Only chargé depuis U04, boutons Save to a file et Open a file, puis F00 Default Preset, U01 Full Stacks, U02 Test Muted, U03 Without Subs, U04 One Stack Only en surbrillance (Running now) et U05 Default Preset"
+    caption: Android · Presets de ma sono, hors ligne
 related:
   - /son/sound-system/
   - /son/pavillon-directivite-constante/
@@ -364,8 +382,6 @@ sinus réglable sur les 31 fréquences ISO, de 20 Hz à 20 kHz : repassez sur
 
 ## La console {#console}
 
-{% include shots.html names="console" side=true %}
-
 La console (*Mixer*) montre les huit voies du DSP : InA et InB, puis Out1 à
 Out6. Pour chacune :
 
@@ -374,6 +390,12 @@ Out6. Pour chacune :
   pour le réglage fin ;
 - *Ø* pour inverser la polarité, *Muet* (*Mute*) pour couper la voie ;
 - sur les sorties, la source (*From*) : InA, InB, ou les deux.
+
+{% include shots.html names="console,console-sono" %}
+
+À gauche, le mode démo. À droite, le programme de
+[ma sono](/son/sound-system/), avec ses noms de voies : SubR et LowMidR sont
+coupées, HighMidL est à −3 dB.
 
 Touchez le nom d'une voie pour ouvrir son réglage complet. Une voie liée à
 d'autres porte la mention « lié ».
@@ -392,7 +414,7 @@ rangée InA, InB, Out1… en haut de l'écran. Les sections se suivent de haut e
 bas ; certaines n'existent que sur les entrées, d'autres que sur les sorties.
 Une erreur ? Les flèches en haut à droite annulent et rétablissent.
 
-{% include shots.html names="canal-ina,canal-out1" %}
+{% include shots.html names="canal-ina-delai,canal-ina,canal-out1" %}
 
 ### Niveau et délai {#niveau}
 
@@ -470,11 +492,11 @@ Tous les réglages d'une voie
 
 ## Presets et fichiers {#presets}
 
-{% include shots.html names="presets" side=true %}
-
 Le DSP 206 garde le programme en cours, le preset d'usine F00 et 20 presets
 utilisateur, de U01 à U20. L'écran *Presets* les liste, le preset actif en
 surbrillance.
+
+{% include shots.html names="presets,presets-sono" %}
 
 - *Charger* (*Load*) remplace les réglages du DSP par ceux du preset. Le son
   change immédiatement : l'appli demande confirmation.
@@ -488,9 +510,10 @@ En haut de l'écran, le programme en cours :
 - *Envoyer tout le programme à l'appareil* applique d'un coup tous les
   réglages affichés au DSP, après confirmation.
 
-Sans connexion, l'appli travaille sur un programme local. Préparez votre
-réglage chez vous, enregistrez-le dans un fichier, puis envoyez-le au DSP une
-fois sur place.
+Sans connexion, l'appli travaille sur un programme local : c'est le cas de la
+capture de droite, où les réglages restent sur le téléphone jusqu'à la
+connexion. Préparez votre réglage chez vous, enregistrez-le dans un fichier,
+puis envoyez-le au DSP une fois sur place.
 
 ## Linux : clavier et terminal {#linux-avance}
 

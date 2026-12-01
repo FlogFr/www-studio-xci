@@ -129,7 +129,9 @@ III, IV and V are code-side designs, pending real mockups.
   CLI, troubleshooting): same components, more of them. The hero keeps the
   stylised DSP console; real screenshots illustrate the body. The app icon
   sits above the kicker (not in the mockup). The mockup's "Licence" fact is
-  omitted until the licence is known. A "La démo en vidéo" section (not in
+  omitted until the licence is known. The console, channel and presets
+  sections show rows of phones (demo mode next to Florian's own program)
+  instead of a single floated capture. A "La démo en vidéo" section (not in
   the mockup) follows "Ce qu'elle fait". The install cards show the real
   release files (`.deb · archive .tar.gz`, `APK · Android 8.0+`) instead of
   the mockup's placeholder formats (AppImage, Flatpak, F-Droid).

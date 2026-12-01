@@ -32,6 +32,8 @@
 - Say about a video only what is known of it (its title, what Florian says
   it shows): it cannot be watched from the build machine, so never guess its
   content or length.
+- MereDSP206 screenshots show the demo mode and Florian's own program side by
+  side; captions say which is which (« mode démo », « de ma sono »).
 - Name UI elements in italics. When the screenshots are in English, give the
   French label first and the English one in parentheses: *Console* (*Mixer*).
 - Prices: name the shop, the price and the month it was read, link the

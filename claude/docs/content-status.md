@@ -7,7 +7,7 @@
 | `/` | live | — |
 | `/son/` | live | — |
 | `/son/meredsp206/` | live, full user guide (v1.0.0: release packages, direct network cable, demo video) | licence, bug/contact channel, Google Play link once published, French-language Android screenshots, the demo video's facts (title, date, what it shows) for a better caption and a `VideoObject` |
-| `/son/sound-system/` | live | photo of the two stacks, anecdote of how/when it was acquired, current crossover frequencies and slopes |
+| `/son/sound-system/` | live | photo of the two stacks, anecdote of how/when it was acquired, current crossover frequencies and slopes, confirmation of the output numbering (open question 8) |
 | `/son/pavillon-directivite-constante/` | live, design documented (need, Keele, driver + price, OS-SE profile, BEM simulation, plan, renders, 800 Hz vs 1.2 kHz crossover, level budget and 12″ compatibility, STL, DSP starting points) | prototype photos, measured polars, measured crossover / delay / EQ, ME-12/300 and APA1000 specs, the head cabinet design |
 | `/logiciel/` | live | free-software / Linux / infra projects to list |
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
@@ -36,7 +36,12 @@
 6. Public contact (e-mail, LinkedIn URL) to add to the footer and to the
    Person JSON-LD `sameAs`.
 7. Motion: where are the renders hosted (YouTube, PeerTube, Vimeo, files)?
-8. Horn: is the B&C DE750TN choice confirmed, and are its M6 holes threaded
+8. Sound system: the output table of `/son/sound-system/` (OUT 1 · 2 grave,
+   3 · 4 bas-médium, 5 · 6 haut, from the mockup) disagrees with the channel
+   names in the MereDSP206 phone captures (Out1 SubL, Out2 LowMidL, Out3
+   HighMidL, Out4 SubR, Out5 LowMidR: one side per three outputs). Which one
+   is the current wiring? The sound-system page is unchanged until answered.
+9. Horn: is the B&C DE750TN choice confirmed, and are its M6 holes threaded
    (bolts from the horn side)? Datasheet of the Eminence ME-12/300
    (sensitivity, usable range: can they play cleanly to 2.4 kHz for a 1.2 kHz
    crossover?) and the Ecler APA1000 power at 8 Ω and 4 Ω (the article's
@@ -62,7 +67,10 @@
   cable), `PRIVACY.md` and the Play listing texts (no data collected, no
   account). Demo video URL from Florian.
 - MereDSP206 screenshots — Android: five captures supplied by Florian (demo
-  mode / offline, English UI); Linux: captured from the GTK app's demo mode
+  mode / offline, English UI) and three from his phone during the demo video
+  (his sound system's program, offline: channel names SubL, LowMidL,
+  HighMidL, SubR, LowMidR; presets U01 Full Stacks, U02 Test Muted, U03
+  Without Subs, U04 One Stack Only); Linux: captured from the GTK app's demo mode
   (see deployment.md). Icon: `android/store/icon-512.png` of the repository.
 - theartofkubernetes.com — 350 pages, Kindle, Amazon.fr link, free chapter,
   English edition in progress.
