@@ -1,0 +1,7 @@
+{%- comment -%}
+  Link target for a front-matter URL. An in-page anchor ("#installer") is kept
+  as is: relative_url would turn it into "/#installer", the home page.
+  Usage: href="{% include href.html url=c.url %}"
+{%- endcomment -%}
+{%- assign href_first = include.url | slice: 0 -%}
+{%- if href_first == "#" -%}{{ include.url }}{%- else -%}{{ include.url | relative_url }}{%- endif -%}

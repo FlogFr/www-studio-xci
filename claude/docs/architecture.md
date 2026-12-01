@@ -21,7 +21,8 @@ _includes/
   toc.html facts.html card.html related.html date-fr.html icon.html
   list-rows.html list-gallery.html list-references.html universe-nav.html
   features.html rack.html signal-chain.html install.html     ← content blocks
-  terminal.html shots.html                                   ← content blocks
+  terminal.html shots.html video.html                        ← content blocks
+  href.html            link target for a front-matter URL (keeps #anchors)
   visual-dsp.html visual-stacks.html visual-horn.html visual-book.html  ← hero visuals
   visual-image.html                                          ← hero render / photo
                        (visual-horn.html is also included in the horn article body)
@@ -90,6 +91,9 @@ Any other key can feed a content include, e.g. `features`, `rack`, `chain`,
 - `terminals`: named lists of shell lines →
   `{% include terminal.html commands=page.terminals.linux_build %}`. The `$`
   prompt is not selectable; a line starting with `#` is a comment.
+- `video`: `{id, title}` of a YouTube video →
+  `{% include video.html id=page.video.id title=page.video.title %}`
+  (16:9 player, caption = title + "voir sur YouTube" link).
 - `shots`: named screenshots or figures `{src, w, h, alt, caption, kind}`
   (`kind`: `phone`, the default, `desktop`, or `figure` for a chart, a render
   or a drawing; two figures side by side share the row) →

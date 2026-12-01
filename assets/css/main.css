@@ -297,6 +297,10 @@ a.install-card:hover { outline: 2px solid var(--ink); }
 .shot-side { float: right; width: min(250px, 38%); margin: .35em 0 1.4em 36px !important; }
 .prose h2 { clear: both; }
 
+/* Embedded video (YouTube player in a 16:9 window frame) */
+.video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.prose .video figcaption { margin-top: 12px; }
+
 /* Hero visuals */
 .dsp { border: 1px solid var(--line); background: var(--surface); padding: 22px 20px; font-family: var(--font-mono); }
 .dsp-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 16px; }

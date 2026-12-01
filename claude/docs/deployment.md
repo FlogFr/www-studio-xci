@@ -34,6 +34,16 @@ make build   # production build into _site/
 make clean
 ```
 
+In a cloud session, start the Docker daemon first (`dockerd &`). When Docker
+Hub refuses the image (HTTP 429), build with the system Ruby and the same
+gems instead (`github-pages` 233, Jekyll 3.10), into the git-ignored
+`vendor/`:
+
+```
+bundle config set --local path vendor/bundle && bundle install
+JEKYLL_ENV=production bundle exec jekyll build
+```
+
 In Claude Code, the `jekyll` entry of `.claude/launch.json` starts the same
 server for the browser pane (config changes need a restart).
 

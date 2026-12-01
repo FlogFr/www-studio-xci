@@ -5,7 +5,7 @@
     {%- for f in page.facts %}
     <div>
       <dt>{{ f.label }}</dt>
-      <dd>{% if f.url %}<a href="{{ f.url | relative_url }}">{{ f.value }}</a>{% else %}{{ f.value }}{% endif %}</dd>
+      <dd>{% if f.url %}<a href="{% include href.html url=f.url %}">{{ f.value }}</a>{% else %}{{ f.value }}{% endif %}</dd>
     </div>
     {%- endfor %}
   </dl>

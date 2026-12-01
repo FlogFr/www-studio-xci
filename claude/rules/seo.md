@@ -11,6 +11,9 @@
   (`SoftwareApplication`, `Book`, `CreativeWork`…), see `_includes/schema.html`.
   Every page gets a `BreadcrumbList`. Keep JSON-LD facts identical to the
   visible text.
+- Add a `VideoObject` to an article's JSON-LD only with the video's real
+  title, upload date and thumbnail; until then, the embed and its link are
+  enough.
 - Images: meaningful `alt` in French, explicit `width`/`height`,
   `loading="lazy"` below the fold, WebP or optimised JPEG/PNG under ~300 KB.
   Each universe has a default social image in `assets/img/og/`.

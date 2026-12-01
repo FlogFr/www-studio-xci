@@ -1,0 +1,11 @@
+{%- comment -%}
+  YouTube video. id: the video id (as in youtu.be/<id>); title: the player's
+  accessible name, also the caption unless `caption` is given.
+  The player comes from youtube-nocookie.com and loads lazily; the site itself
+  adds no JavaScript. The caption links to the video on YouTube, so the page
+  still leads to it with JS off or when the embed is blocked.
+{%- endcomment -%}
+<figure class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/{{ include.id }}" title="{{ include.title | escape }}" width="1280" height="720" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <figcaption>{{ include.caption | default: include.title }} · <a href="https://www.youtube.com/watch?v={{ include.id }}">voir sur YouTube</a></figcaption>
+</figure>

@@ -26,6 +26,12 @@
   connect, then one section per screen with its screenshot, a settings
   reference table, troubleshooting. Take every feature, range and command
   from the project's repository (README, docs, code), never from memory.
+- Downloads link to the project's latest GitHub release
+  (`/releases/latest`); install steps name the files of that release and come
+  from the repository README (*Install*).
+- Say about a video only what is known of it (its title, what Florian says
+  it shows): it cannot be watched from the build machine, so never guess its
+  content or length.
 - Name UI elements in italics. When the screenshots are in English, give the
   French label first and the English one in parentheses: *Console* (*Mixer*).
 - Prices: name the shop, the price and the month it was read, link the

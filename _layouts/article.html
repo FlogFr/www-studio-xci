@@ -18,7 +18,7 @@ layout: default
       {%- if page.ctas %}
       <div class="ctas">
         {%- for c in page.ctas %}
-        <a class="btn {{ c.style | default: 'btn-accent' }}" href="{{ c.url | relative_url }}">{% if c.icon %}{% include icon.html name=c.icon %}{% endif %}{{ c.label }}{% if c.url contains "://" %}{% include icon.html name="external" %}{% endif %}</a>
+        <a class="btn {{ c.style | default: 'btn-accent' }}" href="{% include href.html url=c.url %}">{% if c.icon %}{% include icon.html name=c.icon %}{% endif %}{{ c.label }}{% if c.url contains "://" %}{% include icon.html name="external" %}{% endif %}</a>
         {%- endfor %}
       </div>
       {%- endif %}

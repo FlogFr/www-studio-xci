@@ -5,7 +5,7 @@
 <div class="install">
   {%- for p in include.platforms %}
   {%- if p.url %}
-  <a class="install-card{% if p.primary %} is-primary{% endif %}" id="{{ p.id }}" href="{{ p.url | relative_url }}">
+  <a class="install-card{% if p.primary %} is-primary{% endif %}" id="{{ p.id }}" href="{% include href.html url=p.url %}">
   {%- else %}
   <div class="install-card{% if p.primary %} is-primary{% endif %}" id="{{ p.id }}">
   {%- endif %}

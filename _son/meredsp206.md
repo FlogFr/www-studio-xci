@@ -12,7 +12,7 @@ lede: >-
 kicker: Logiciel · Linux natif + Android
 card_kicker: Logiciel
 date: 2026-11-17
-version: 0.1.0
+version: 1.0.0
 order: 1
 also_in: [logiciel]
 image: /assets/img/og/meredsp206.png
@@ -28,8 +28,10 @@ facts:
   - { label: Matériel, value: "t.racks DSP 206 (2 entrées, 6 sorties)" }
   - { label: Plateformes, value: Linux (GTK 4) · Android 8.0+ }
   - { label: Connexion, value: USB · réseau (Ethernet / Wi-Fi) }
-  - { label: Version, value: "0.1.0, première version" }
+  - { label: Version, value: "1.0.0, décembre 2026" }
+  - { label: Démo, value: En vidéo, url: "#demo" }
   - { label: Code source, value: GitHub, url: "https://github.com/FlogFr/meredsp206" }
+  - { label: Données, value: "Aucune collectée, pas de compte" }
   - { label: Accord, value: Distribution publique validée par Thomann }
 # TODO: licence (see claude/docs/content-status.md)
 features:
@@ -40,9 +42,17 @@ features:
   - { label: Délais · Routage, text: "Jusqu'à 680 ms par voie, affichés en ms, mètres ou pieds. Chaque sortie reçoit InA, InB ou les deux." }
   - { label: Presets · Fichiers, text: "Les 20 presets du DSP, et des fichiers de programme communs à Linux et Android." }
 install:
-  - { id: linux, name: Linux, primary: true, formats: "Code source · Debian 13+", url: "https://github.com/FlogFr/meredsp206", note: "Appli graphique et commande dsp206" }
-  - { id: android, name: Android, formats: "APK de test · Android 8.0+", url: "https://github.com/FlogFr/meredsp206/actions/workflows/android.yml", note: "Google Play : publication prévue" }
+  - { id: linux, name: Linux, primary: true, formats: ".deb · archive .tar.gz", url: "https://github.com/FlogFr/meredsp206/releases/latest", note: "Debian 13, Ubuntu 25.04 et plus récents, autres distributions x86-64" }
+  - { id: android, name: Android, formats: "APK · Android 8.0+", url: "https://github.com/FlogFr/meredsp206/releases/latest", note: "Google Play : publication en préparation" }
+video:
+  id: og2okyIQpkQ
+  title: Démo de MereDSP206
 terminals:
+  linux_deb:
+    - sudo apt install ./meredsp206_1.0.0_amd64.deb
+  linux_tar:
+    - tar xzf meredsp206-1.0.0-linux-x86_64.tar.gz
+    - cd meredsp206-1.0.0-linux-x86_64 && sudo ./install.sh
   linux_build:
     - sudo apt install build-essential pkg-config libgtk-4-dev libadwaita-1-dev cargo rustc git
     - git clone https://github.com/FlogFr/meredsp206.git
@@ -56,6 +66,9 @@ terminals:
     - meredsp206 --usb
     - meredsp206 --connect 192.168.1.101
     - meredsp206 --demo
+  direct_cable:
+    - nmcli con add type ethernet ifname enp42s0 con-name "DSP 206 direct" ipv4.method manual ipv4.addresses 192.168.1.86/32 ipv4.routes 192.168.1.101/32 ipv4.never-default yes ipv6.method disabled connection.autoconnect-priority 10
+    - nmcli con up "DSP 206 direct"
   cli:
     - dsp206 discover
     - dsp206 --usb info
@@ -115,7 +128,8 @@ schema:
   "@type": SoftwareApplication
   operatingSystem: Linux, Android
   applicationCategory: MultimediaApplication
-  softwareVersion: 0.1.0
+  softwareVersion: 1.0.0
+  downloadUrl: https://github.com/FlogFr/meredsp206/releases/latest
   image: https://studio-xci.fr/assets/img/meredsp206/icon-512.png
   screenshot:
     - https://studio-xci.fr/assets/img/meredsp206/linux-mixer.webp
@@ -150,6 +164,12 @@ Autour de ça : annuler et rétablir, lier ou copier des voies, préparer un
 réglage sans le DSP, et un mode démo pour tout essayer avec un appareil
 simulé.
 
+## La démo en vidéo {#demo}
+
+Avant de lire la suite, voyez MereDSP206 en action :
+
+{% include video.html id=page.video.id title=page.video.title %}
+
 ## Linux et Android {#plateformes}
 
 Sur Linux, MereDSP206 est une vraie application native, écrite en Rust avec
@@ -178,43 +198,77 @@ Ce qui change d'une plateforme à l'autre
 
 ## Installer {#installer}
 
-Choisissez votre plateforme. MereDSP206 en est à sa première version : pas
-encore de paquet tout prêt, mais l'installation tient en quelques commandes.
+Choisissez votre plateforme. MereDSP206 en est à sa version 1.0 : les paquets
+Linux et l'APK Android sont joints à chaque version publiée sur GitHub, dans
+la liste *Assets* de la [page des versions](https://github.com/FlogFr/meredsp206/releases/latest).
 
 {% include install.html platforms=page.install %}
 
 ### Linux {#installer-linux}
 
-Il faut Debian 13 (trixie) ou plus récent, ou une distribution récente qui
-fournit GTK 4.14 et libadwaita 1.6 au minimum. Installez les outils de
-compilation, récupérez le code, compilez, puis installez :
+Il faut un PC x86-64 sous Debian 13 (trixie), Ubuntu 25.04 ou plus récent, ou
+une autre distribution qui fournit GTK 4.14 et libadwaita 1.6 au minimum.
+
+**Debian et Ubuntu.** Téléchargez `meredsp206_1.0.0_amd64.deb`, puis, depuis
+le dossier du téléchargement :
+
+{% include terminal.html commands=page.terminals.linux_deb %}
+
+Le `./` compte : il indique à `apt` d'installer le fichier local, et `apt`
+ajoute GTK 4 et libadwaita s'ils manquent. Le paquet installe l'appli, la
+commande `dsp206` et la règle udev qui donne accès au DSP en USB : si le DSP
+était déjà branché, débranchez-le et rebranchez-le une fois. Pour mettre à
+jour, installez le nouveau `.deb` de la même façon. Pour tout retirer :
+`sudo apt remove meredsp206`.
+
+**Autres distributions.** L'archive `meredsp206-1.0.0-linux-x86_64.tar.gz`
+contient les mêmes fichiers et un script d'installation. GTK 4 et libadwaita
+viennent de votre distribution (paquets `gtk4` et `libadwaita`, par exemple).
+
+{% include terminal.html commands=page.terminals.linux_tar %}
+
+Les fichiers vont dans `/usr/local`, la règle udev dans `/etc/udev/rules.d`.
+Pour tout retirer : `sudo ./install.sh --uninstall`, depuis le même dossier.
+
+L'appli apparaît ensuite dans le menu des applications sous le nom « Mere DSP
+206 ». La commande `meredsp206` la lance aussi, et `dsp206` donne accès à la
+ligne de commande.
+
+**Compiler depuis le code source.** Installez les outils de compilation,
+récupérez le code, compilez, puis installez :
 
 {% include terminal.html commands=page.terminals.linux_build %}
 
-L'appli apparaît dans le menu des applications sous le nom « Mere DSP 206 ».
-La commande `meredsp206` la lance aussi, et `dsp206` donne accès à la ligne de
-commande. Pour tout retirer : `sudo make uninstall PREFIX=/usr/local`.
-
-**Accès USB.** Branché en USB, le DSP 206 apparaît comme un périphérique HID
-nommé « Musicrown Dsp Process » (`0168:0821`). Linux le réserve à
-l'administrateur : installez une fois la règle udev fournie, depuis le dossier
-`meredsp206` :
+Pour tout retirer : `sudo make uninstall PREFIX=/usr/local`. Branché en USB,
+le DSP 206 apparaît comme un périphérique HID nommé « Musicrown Dsp Process »
+(`0168:0821`), que Linux réserve à l'administrateur. Les paquets installent la
+règle udev qui le rend accessible ; après une compilation, installez-la une
+fois vous-même, depuis le dossier `meredsp206` :
 
 {% include terminal.html commands=page.terminals.linux_udev %}
 
 ### Android {#installer-android}
 
-Il faut Android 8.0 ou plus récent. La publication sur Google Play est prévue ;
-en attendant, deux façons d'installer l'appli :
+Il faut Android 8.0 ou plus récent. La publication sur Google Play est en
+préparation ; en attendant, installez l'APK :
 
-1. **L'APK de test.** Sur GitHub, ouvrez l'onglet *Actions* du dépôt, la
-   dernière exécution réussie du workflow « Android », et téléchargez
-   l'artefact `meredsp206-debug-apk` (il faut un compte GitHub). Décompressez-le,
-   copiez `app-debug.apk` sur le téléphone, ouvrez-le et autorisez
-   l'installation depuis cette source.
-2. **Android Studio.** Activez le débogage USB sur le téléphone, ouvrez le
-   dossier `android/` du dépôt dans Android Studio, branchez le téléphone et
-   lancez *Run*.
+1. Sur le téléphone, ouvrez la
+   [page des versions](https://github.com/FlogFr/meredsp206/releases/latest)
+   dans le navigateur et touchez `meredsp206-1.0.0-android.apk`, sous
+   *Assets*.
+2. Ouvrez le fichier téléchargé, depuis la notification de téléchargement ou
+   l'appli *Fichiers*. La première fois, Android demande d'autoriser
+   l'installation d'applis depuis cette source : autorisez-la dans les
+   paramètres, revenez et lancez l'installation.
+3. Google Play Protect peut prévenir qu'il ne connaît pas l'appli : ouvrez le
+   détail de l'avertissement et choisissez d'installer quand même.
+{: .numbered}
+
+L'APK est signé avec une clé de développement : si Android refuse d'installer
+une version plus récente par-dessus l'ancienne, désinstallez d'abord
+l'ancienne. Pour compiler l'appli vous-même, ouvrez le dossier `android/` du
+dépôt dans Android Studio, branchez le téléphone avec le débogage USB activé
+et lancez *Run*.
 
 L'appli s'affiche en français si le téléphone est en français, en anglais
 sinon. Les captures de cette page sont en anglais.
@@ -229,9 +283,9 @@ USB ou réseau
 
 | | USB | Réseau |
 |---|---|---|
-| Câble | câble USB du DSP ; sur Android, un adaptateur USB-C OTG | prise Ethernet du DSP sur la box, le routeur ou le switch du Wi-Fi |
+| Câble | câble USB du DSP ; sur Android, un adaptateur USB-C OTG | prise Ethernet du DSP sur la box, le routeur ou le switch du Wi-Fi, ou directement sur le PC |
 | Adresse | aucune | 192.168.1.101 en usine (port TCP 9761) |
-| Fiabilité | chaque demande reçoit sa réponse en 20 ms environ | un seul client à la fois ; certains DSP décrochent quelques secondes après la connexion |
+| Fiabilité | chaque demande reçoit sa réponse en 20 ms environ | un seul client à la fois ; derrière un routeur, le DSP peut cesser de répondre une ou deux secondes après la connexion ; sur un câble direct, il répond à tout |
 | Conseil | à privilégier | pratique quand le câble ne va pas jusqu'au DSP |
 
 Les étapes :
@@ -255,12 +309,32 @@ En réseau, bon à savoir
 
 - Le DSP n'accepte qu'un client réseau à la fois : fermez l'éditeur Windows ou
   toute autre appli connectée avant de vous connecter.
+- Derrière un routeur, le module réseau du DSP se met à envoyer son propre
+  trafic une seconde environ après la connexion, et le DSP cesse alors de
+  répondre. L'éditeur Windows d'origine envoie exactement les mêmes trames :
+  la cause est du côté du DSP. L'USB et le câble direct n'ont pas ce problème.
 - Après une session réseau, attendez environ une minute avant de vous
   reconnecter. L'appli affiche le temps restant.
 - Le DSP et le téléphone (ou le PC) doivent être sur le même sous-réseau. Le
   Wi-Fi n'a pas besoin d'accès à Internet, même si les données mobiles sont
   actives.
 </aside>
+
+### Câble réseau direct (Linux) {#cable-direct}
+
+Branché directement sur la prise Ethernet du PC, le DSP n'a plus de routeur à
+qui parler et répond à chaque demande. Il garde son adresse fixe
+(192.168.1.101 en usine) et personne ne distribue d'adresse sur ce câble :
+donnez au port une adresse fixe dans le sous-réseau du DSP. Avec
+NetworkManager, en remplaçant `enp42s0` par le nom de votre port
+(`ip -br link` le donne) :
+
+{% include terminal.html commands=page.terminals.direct_cable %}
+
+L'adresse en `/32` et la route unique n'envoient sur le câble que le trafic du
+DSP : un Wi-Fi dans la même plage `192.168.1.x` continue de fonctionner.
+*Scan network* trouve alors le DSP. Pour revenir en arrière :
+`nmcli con delete "DSP 206 direct"`.
 
 ## L'écran Appareil {#appareil}
 
@@ -469,12 +543,16 @@ première connexion. Touchez à nouveau *Connecter en USB* et acceptez.
 
 **La recherche réseau ne trouve rien.** Le DSP et le téléphone doivent être sur
 le même sous-réseau. Un DSP réglé d'usine répond à 192.168.1.101 : il faut donc
-un réseau en 192.168.1.x. Vous pouvez aussi saisir l'adresse à la main.
+un réseau en 192.168.1.x. Vous pouvez aussi saisir l'adresse à la main. Sur
+Linux, quand un port Ethernet a un câble mais pas d'adresse, la recherche le
+signale : voir [Câble réseau direct](#cable-direct).
 
-**« Ne répond plus » en réseau.** Sur certains DSP, le module réseau cesse de
-répondre une ou deux secondes après la connexion. L'appli continue d'envoyer
-les réglages mais ne peut plus les confirmer : l'écran *Appareil* compte les
-réglages non confirmés. Passez en USB, c'est la solution la plus sûre.
+**« Ne répond plus » en réseau.** Derrière un routeur, le DSP cesse de
+répondre une ou deux secondes après la connexion, à cause du trafic de son
+module réseau. L'appli continue d'envoyer les réglages mais ne peut plus les
+confirmer : l'écran *Appareil* compte les réglages non confirmés. Passez en
+USB, ou branchez le DSP directement sur le PC
+(voir [Câble réseau direct](#cable-direct)).
 
 **Connexion impossible juste après une session réseau.** Le DSP reste muet
 environ une minute après la fin d'une session. Attendez la fin du décompte, et
@@ -498,12 +576,12 @@ DSP 206. t.racks est une marque de Thomann.
 
 ## La suite {#la-suite}
 
-MereDSP206 en est à sa version 0.1.0. Le protocole du DSP 206 a été décodé et
-testé sur mon appareil ; les deux applis sont jeunes et vont continuer
-d'évoluer avec ma sono. Prochaines étapes :
+MereDSP206 en est à sa version 1.0. Le protocole du DSP 206 a été décodé et
+testé sur mon appareil, en USB et sur un câble réseau direct ; les deux applis
+vont continuer d'évoluer avec ma sono. Prochaines étapes :
 
-- la publication sur Google Play ;
-- des essais plus poussés sur le matériel, en USB comme en réseau ;
+- la publication sur Google Play, en préparation ;
+- une liaison par le routeur aussi fiable que le câble direct ;
 - les fonctions de l'éditeur d'origine qui manquent encore : verrouillage par
   mot de passe, réglage de l'identifiant et de l'adresse IP du DSP,
   contournement des filtres passe-haut et passe-bas.
@@ -525,8 +603,11 @@ level meters, gains, mutes, polarity and routing, parametric EQ (8 bands on
 inputs, 9 on outputs), a 31-band graphic EQ on inputs, high-pass and low-pass
 filters up to 48 dB/octave, noise gate, RMS compressor, peak limiter, delays,
 channel linking, the unit's presets and program files, plus a demo mode with a
-simulated unit. A `dsp206` command-line tool comes with the Linux app. The
-source code is on [GitHub](https://github.com/FlogFr/meredsp206). Thomann agreed
+simulated unit. A `dsp206` command-line tool comes with the Linux app.
+Version 1.0 packages (`.deb`, a tarball for other distributions, the Android
+APK) are on the [releases page](https://github.com/FlogFr/meredsp206/releases/latest),
+and a [demo video](https://youtu.be/og2okyIQpkQ) is on YouTube. The source code
+is on [GitHub](https://github.com/FlogFr/meredsp206). Thomann agreed
 to its public distribution. MereDSP206 is an independent project, not
 affiliated with Thomann.
 </div>

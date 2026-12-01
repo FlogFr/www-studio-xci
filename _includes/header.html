@@ -11,7 +11,7 @@
       {%- endif %}
     </nav>
     {%- if page.header_cta %}
-    <a class="btn btn-accent btn-sm" href="{{ page.header_cta.url | relative_url }}">{{ page.header_cta.label }}</a>
+    <a class="btn btn-accent btn-sm" href="{% include href.html url=page.header_cta.url %}">{{ page.header_cta.label }}</a>
     {%- elsif u and page.layout == "article" %}
     <a class="bar-link" href="{{ u.url | relative_url }}">← tous les articles</a>
     {%- else %}

@@ -35,8 +35,11 @@ Roman numerals are reused to number the universes (I → V), and 404 is "CDIV".
 - GitHub: https://github.com/FlogFr (repo of this site: FlogFr/www-studio-xci).
 - MereDSP206: public source at https://github.com/FlogFr/meredsp206 (Rust
   GTK 4 app + `dsp206` CLI for Linux, Kotlin / Jetpack Compose app for
-  Android), version 0.1.0. Its README and `claude/docs/` are the source of
-  truth for the user guide on `/son/meredsp206/`.
+  Android), version 1.0.0. The GitHub release `v1.0` carries a `.deb`, a
+  Linux tarball and the Android APK; Google Play publication is in
+  preparation (developer account in verification, listing ready). Demo video:
+  https://youtu.be/og2okyIQpkQ . The repository's README and `claude/docs/`
+  are the source of truth for the user guide on `/son/meredsp206/`.
 - Thomann gave its agreement to distribute MereDSP206 publicly and wished the
   project success.
 

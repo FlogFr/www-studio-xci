@@ -6,7 +6,7 @@
 |-----|--------|---------|
 | `/` | live | — |
 | `/son/` | live | — |
-| `/son/meredsp206/` | live, full user guide (v0.1.0) | licence, bug/contact channel, packaged downloads (.deb / Flatpak / Play Store link once published), French-language Android screenshots |
+| `/son/meredsp206/` | live, full user guide (v1.0.0: release packages, direct network cable, demo video) | licence, bug/contact channel, Google Play link once published, French-language Android screenshots, the demo video's facts (title, date, what it shows) for a better caption and a `VideoObject` |
 | `/son/sound-system/` | live | photo of the two stacks, anecdote of how/when it was acquired, current crossover frequencies and slopes |
 | `/son/pavillon-directivite-constante/` | live, design documented (need, Keele, driver + price, OS-SE profile, BEM simulation, plan, renders, 800 Hz vs 1.2 kHz crossover, level budget and 12″ compatibility, STL, DSP starting points) | prototype photos, measured polars, measured crossover / delay / EQ, ME-12/300 and APA1000 specs, the head cabinet design |
 | `/logiciel/` | live | free-software / Linux / infra projects to list |
@@ -21,9 +21,10 @@
 ## Open questions for Florian
 
 1. MereDSP206: which licence? Where should users report bugs (GitHub issues,
-   e-mail)? Has the Android app been tried on the real unit yet (the page only
-   says the protocol was tested on Florian's unit)? Link the Play Store page
-   once published.
+   e-mail)? Link the Google Play page once published. The demo video
+   (https://youtu.be/og2okyIQpkQ): its title, upload date, and whether it shows
+   Linux, Android or both (YouTube is unreachable from the build machine, so
+   the page only says « Démo de MereDSP206 »).
 2. "Mere pour Ardour 9" (VST / LV2) appears in the MereDSP206 mockup as a
    related article: is it a real project to document in I Son?
 3. IV Web: year and stack (generator, hosting) of each site. Is hydrocamp.fr
@@ -55,6 +56,11 @@
   labels) — every feature, range, command, requirement and install step on the
   page. Version 0.1.0 from `Cargo.toml` / `build.gradle.kts`. Requirement
   "GTK 4.14 + libadwaita 1.6" from the `gtk4` / `libadwaita` crate features.
+- MereDSP206 v1.0 — the GitHub release `v1.0` (three files, checked by their
+  download links), the repository's README (*Install*, *Direct network
+  cable*), `claude/docs/release.md`, `connection.md` §4–5 (router vs direct
+  cable), `PRIVACY.md` and the Play listing texts (no data collected, no
+  account). Demo video URL from Florian.
 - MereDSP206 screenshots — Android: five captures supplied by Florian (demo
   mode / offline, English UI); Linux: captured from the GTK app's demo mode
   (see deployment.md). Icon: `android/store/icon-512.png` of the repository.

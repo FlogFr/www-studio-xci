@@ -91,6 +91,10 @@ III, IV and V are code-side designs, pending real mockups.
   the link. The site name shrinks on phones and may break before the domain
   dot (`<wbr>`), never inside a word unless nothing else fits. A card without
   `image` shows the chrome bar only.
+- Video (`video.html`): the YouTube player in a 16:9 frame with the desktop
+  capture's treatment (1 px `--line` border, 10 px radius, `--surface`
+  while it loads), full text-column width, mono caption ending with a
+  "voir sur YouTube" link.
 - App icon above the kicker (88 px, 22 % radius, 1 px `--line` ring).
 - `<kbd>` keys: mono, `--surface` fill, 2 px bottom border.
 - Install cards can carry a `note` line under the formats.
@@ -125,6 +129,9 @@ III, IV and V are code-side designs, pending real mockups.
   CLI, troubleshooting): same components, more of them. The hero keeps the
   stylised DSP console; real screenshots illustrate the body. The app icon
   sits above the kicker (not in the mockup). The mockup's "Licence" fact is
-  omitted until the licence is known.
+  omitted until the licence is known. A "La démo en vidéo" section (not in
+  the mockup) follows "Ce qu'elle fait". The install cards show the real
+  release files (`.deb · archive .tar.gz`, `APK · Android 8.0+`) instead of
+  the mockup's placeholder formats (AppImage, Flatpak, F-Droid).
 - Below 1080 px the aside stacks above the text; below 720 px every grid goes
   single column.
