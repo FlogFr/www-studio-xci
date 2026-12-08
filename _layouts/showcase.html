@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+<script>document.documentElement.className = 'js';</script>{% comment %} before any stylesheet, so it does not wait for one {% endcomment %}
+{% include head.html %}
+{%- comment -%}
+  A showcase: a page made in another site's design (IV Web), kept inside the
+  studio's header. Its own stylesheet, scripts and preloads come from the
+  front matter (`styles`, `scripts`, `preload`); `fonts` replaces the
+  universe's Google Fonts query. Scripts are async (they must wait for
+  DOMContentLoaded themselves): they start without waiting for the fonts CSS.
+{%- endcomment -%}
+{%- assign v = site.time | date: '%s' %}
+{%- for p in page.preload %}
+<link rel="preload" href="{{ p.href | relative_url }}?v={{ v }}" as="{{ p.as }}"{% if p.type %} type="{{ p.type }}"{% endif %}>
+{%- endfor %}
+{%- for s in page.styles %}
+<link rel="stylesheet" href="{{ s | relative_url }}?v={{ v }}">
+{%- endfor %}
+{%- for s in page.scripts %}
+<script src="{{ s | relative_url }}?v={{ v }}" async></script>
+{%- endfor %}
+</head>
+{%- assign universe = nil -%}
+{%- if page.universe %}{% assign universe = site.data.universes | where: "id", page.universe | first %}{% endif %}
+<body data-universe="{{ page.universe | default: 'studio' }}" class="layout-showcase">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% include header.html universe=universe %}
+  <main id="contenu">
+    {{ content }}
+  </main>
+</body>
+</html>

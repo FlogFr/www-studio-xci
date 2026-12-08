@@ -14,6 +14,8 @@
     <a class="btn btn-accent btn-sm" href="{% include href.html url=page.header_cta.url %}">{{ page.header_cta.label }}</a>
     {%- elsif u and page.layout == "article" %}
     <a class="bar-link" href="{{ u.url | relative_url }}">← tous les articles</a>
+    {%- elsif u and page.layout == "showcase" %}
+    <a class="bar-link" href="{{ u.url | relative_url }}">← références</a>
     {%- else %}
     <nav class="universe-switch" aria-label="Univers">
       {%- for x in site.data.universes %}

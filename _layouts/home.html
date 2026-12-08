@@ -31,7 +31,7 @@ layout: default
         <ul class="u-panel-items">
           {%- for it in items limit: 4 %}
           {%- if u.id == "web" %}
-          <li><a href="{{ it.url }}">{{ it.name }}</a><span>{{ it.kind }}</span></li>
+          <li><a href="{% include href.html url=it.url %}">{{ it.name }}</a><span>{{ it.kind }}</span></li>
           {%- else %}
           <li><a href="{{ it.url | relative_url }}">{{ it.card_title | default: it.title }}</a><span>{{ it.card_kicker | default: it.kicker }}{% if it.status %} · {{ it.status }}{% endif %}</span></li>
           {%- endif %}

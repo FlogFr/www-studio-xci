@@ -99,6 +99,10 @@ a.crumb-studio:hover { color: var(--ink); }
 }
 .universe-switch a:hover, .universe-switch a[aria-current] { color: var(--ink); border-color: var(--line); }
 
+/* Showcase layout: the studio header, then a full-height page in another design */
+.layout-showcase { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.layout-showcase main { flex: 1; display: flex; flex-direction: column; }
+
 .site-footer { border-top: 1px solid var(--line); }
 .footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-block: 28px; font: 14px/1.4 var(--font-mono); color: var(--muted); }
 .footer-back { color: var(--ink-soft); text-underline-offset: 4px; }
@@ -398,7 +402,9 @@ a.install-card:hover { outline: 2px solid var(--ink); }
 .ref-chrome { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .ref-chrome span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .ref-chrome code { margin-left: 10px; font: 12px/1 var(--font-mono); color: var(--muted); background: var(--surface-2); padding: 5px 10px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ref-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+.ref-shot-link { display: block; overflow: hidden; border-bottom: 1px solid var(--line); }
+.ref-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: transform .4s; }
+.ref-shot-link:hover .ref-shot { transform: scale(1.02); }
 .ref-body { padding: 24px; display: grid; gap: 10px; flex: 1; align-content: start; }
 /* Site names are long unbreakable words (theartofkubernetes.com): shrink on phones, break as a last resort. */
 .ref-name { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(1.45rem, 1rem + 2.5vw, 1.85rem); line-height: 1.05; color: var(--ink); overflow-wrap: anywhere; }

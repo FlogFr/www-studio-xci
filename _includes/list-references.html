@@ -1,12 +1,23 @@
-{%- comment -%} IV Web: references from _data/web.yml {%- endcomment -%}
+{%- comment -%}
+  IV Web: references from _data/web.yml. A url without a scheme (/web/x/) is a
+  showcase hosted on this site: internal link, "Voir la vitrine".
+{%- endcomment -%}
 <ul class="references">
   {%- for s in site.data.web %}
+  {%- if s.url contains "://" %}
+  {%- assign href = s.url %}
   {%- assign host = s.url | remove: "https://" | remove: "http://" | remove: "www." | split: "/" | first %}
+  {%- assign internal = false %}
+  {%- else %}
+  {%- assign href = s.url | relative_url %}
+  {%- assign host = site.url | append: s.url | remove: "https://" | remove: "http://" %}
+  {%- assign internal = true %}
+  {%- endif %}
   <li class="ref">
     <div class="ref-chrome" aria-hidden="true"><span></span><span></span><span></span><code>{{ host }}</code></div>
     {%- if s.image %}
     {%- capture shot_alt %}Capture d’écran de {{ s.name }}{% endcapture %}
-    <img class="ref-shot" src="{{ s.image | relative_url }}" alt="{{ s.alt | default: shot_alt | strip | escape }}" width="1280" height="800" loading="lazy" decoding="async">
+    <a class="ref-shot-link" href="{{ href }}" tabindex="-1"><img class="ref-shot" src="{{ s.image | relative_url }}" alt="{{ s.alt | default: shot_alt | strip | escape }}" width="1280" height="800" loading="lazy" decoding="async"></a>
     {%- endif %}
     <div class="ref-body">
       <p class="card-kicker">{{ s.kind }}{% if s.year %} · {{ s.year }}{% endif %}</p>
@@ -16,7 +27,11 @@
         {%- if s.for %}<span>Pour : {{ s.for }}</span>{% endif %}
         {%- if s.stack %}<span>{{ s.stack | join: " · " }}</span>{% endif -%}
       </p>
-      <a class="ref-link" href="{{ s.url }}">Voir le site {% include icon.html name="external" %}<span class="sr-only"> {{ s.name }}</span></a>
+      {%- if internal %}
+      <a class="ref-link" href="{{ href }}">Voir la vitrine {% include icon.html name="arrow" %}<span class="sr-only"> {{ s.name }}</span></a>
+      {%- else %}
+      <a class="ref-link" href="{{ href }}">Voir le site {% include icon.html name="external" %}<span class="sr-only"> {{ s.name }}</span></a>
+      {%- endif %}
     </div>
   </li>
   {%- endfor %}

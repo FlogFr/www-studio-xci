@@ -1,0 +1,81 @@
+---
+layout: showcase
+universe: web
+permalink: /web/mocassin-ouvert/
+title: "Mocassin ouvert : page produit en 3D"
+image: /assets/img/og/mocassin-ouvert.jpg
+description: >-
+  Vitrine IV Web : la page produit d'un mocassin ouvert, imaginée pour une
+  amie. Vue 3D à tourner à la souris ou au doigt, trois formes de pied, pointure.
+fonts: "family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500"
+styles: [/assets/showcase/mocassin-ouvert/mocassin.css]
+scripts: [/assets/showcase/mocassin-ouvert/mocassin.js]
+preload:
+  - { href: /assets/showcase/mocassin-ouvert/three.r149.min.js, as: script }
+# price: shown before the order button once known (open question in claude/docs/content-status.md)
+---
+{%- assign dir = "/assets/showcase/mocassin-ouvert/" | relative_url -%}
+{%- capture egyptien %}<path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"/><rect x="6" y="4" width="16" height="46" rx="8"/><rect x="25" y="10" width="11" height="40" rx="5.5"/><rect x="39" y="16" width="10" height="34" rx="5"/><rect x="52" y="22" width="9.5" height="28" rx="4.75"/><rect x="64.5" y="28" width="9" height="22" rx="4.5"/>{% endcapture -%}
+{%- capture grec %}<path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"/><rect x="6" y="10" width="16" height="40" rx="8"/><rect x="25" y="4" width="11" height="46" rx="5.5"/><rect x="39" y="11" width="10" height="39" rx="5"/><rect x="52" y="18" width="9.5" height="32" rx="4.75"/><rect x="64.5" y="26" width="9" height="24" rx="4.5"/>{% endcapture -%}
+{%- capture carre %}<path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"/><rect x="6" y="5" width="16" height="45" rx="8"/><rect x="25" y="5" width="11" height="45" rx="5.5"/><rect x="39" y="6" width="10" height="44" rx="5"/><rect x="52" y="15" width="9.5" height="35" rx="4.75"/><rect x="64.5" y="24" width="9" height="26" rx="4.5"/>{% endcapture -%}
+<div class="mo" data-mo-app>
+  <header class="mo-hdr">
+    <p class="mo-who">Je suis <button class="mo-gender" type="button" data-mo-gender title="Changer">une femme</button></p>
+    <h1 class="mo-brand">Mocassin ouvert</h1>
+    <div class="mo-views" role="group" aria-label="Point de vue">
+      <button type="button" data-mo-view="trois">3/4</button>
+      <button type="button" data-mo-view="profil">Profil</button>
+      <button type="button" data-mo-view="dessus">Dessus</button>
+    </div>
+  </header>
+
+  <div class="mo-stage">
+    <img class="mo-poster" src="{{ dir }}poster-800.webp" srcset="{{ dir }}poster-800.webp 800w, {{ dir }}poster-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 62vw" width="1600" height="1266" fetchpriority="high" alt="Le mocassin ouvert, cuir brun et semelle sombre, sur un pied égyptien vu de trois quarts : le cuir enveloppe le cou-de-pied et le talon, les orteils restent à l’air.">
+    <canvas class="mo-canvas" data-mo-canvas tabindex="0" role="img" aria-label="Vue 3D du mocassin ouvert sur un pied égyptien, pointure 38."></canvas>
+    <p class="mo-status" data-mo-status role="status"></p>
+    <noscript><p class="mo-status">La vue 3D demande JavaScript : voici le modèle en image.</p></noscript>
+  </div>
+
+  <div class="mo-bar">
+    <div class="mo-feet" role="group" aria-label="Type de pied">
+      <button class="mo-foot" type="button" data-mo-foot="egyptien" aria-pressed="true"><svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ egyptien }}</svg>Égyptien</button>
+      <button class="mo-foot" type="button" data-mo-foot="grec" aria-pressed="false"><svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ grec }}</svg>Grec</button>
+      <button class="mo-foot" type="button" data-mo-foot="carre" aria-pressed="false"><svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ carre }}</svg>Carré</button>
+    </div>
+    <div class="mo-size">
+      <label for="pointure">Pointure</label>
+      <div class="mo-stepper">
+        <button type="button" data-mo-step="-1" aria-label="Pointure inférieure">−</button>
+        <input id="pointure" type="number" inputmode="numeric" min="35" max="42" step="1" value="38" data-mo-size>
+        <button type="button" data-mo-step="1" aria-label="Pointure supérieure">+</button>
+      </div>
+    </div>
+    <div class="mo-buy">
+      {%- if page.price %}
+      <p class="mo-price">{{ page.price }} €</p>
+      {%- endif %}
+      <button class="mo-cta" type="button" data-mo-order>Je souhaite précommander</button>
+    </div>
+  </div>
+
+  <div class="mo-drawer" data-mo-drawer>
+    <button class="mo-handle" type="button" data-mo-handle aria-expanded="false" aria-controls="mo-formes" aria-label="Les trois formes de pied">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+    <section class="mo-shapes" id="mo-formes" aria-labelledby="mo-formes-titre">
+      <h2 class="sr-only" id="mo-formes-titre">Les trois formes de pied</h2>
+      <div class="mo-shape">
+        <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ egyptien }}</svg>
+        <div><h3>Égyptien</h3><p>Le gros orteil est le plus long, les autres descendent en ligne oblique.</p></div>
+      </div>
+      <div class="mo-shape">
+        <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ grec }}</svg>
+        <div><h3>Grec</h3><p>Le deuxième orteil dépasse le gros orteil : la ligne forme une pointe.</p></div>
+      </div>
+      <div class="mo-shape">
+        <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true">{{ carre }}</svg>
+        <div><h3>Carré</h3><p>Les premiers orteils ont presque la même longueur : la ligne est droite.</p></div>
+      </div>
+    </section>
+  </div>
+</div>

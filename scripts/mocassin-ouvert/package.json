@@ -1,0 +1,9 @@
+{
+  "name": "mocassin-ouvert-tools",
+  "private": true,
+  "description": "Build tools of the Mocassin ouvert showcase (see README.md)",
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.149.0"
+  }
+}

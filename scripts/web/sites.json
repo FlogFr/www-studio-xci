@@ -8,5 +8,11 @@
     "localStorage": { "infratelier:book-dialog:closed-at": "now" }
   },
   { "slug": "theartofkubernetes", "url": "https://theartofkubernetes.com/" },
-  { "slug": "hydrocamp", "url": "https://hydrocamp.fr/" }
+  { "slug": "hydrocamp", "url": "https://hydrocamp.fr/" },
+  {
+    "slug": "mocassin-ouvert",
+    "url": "https://studio-xci.fr/web/mocassin-ouvert/",
+    "waitFor": "html[data-mo3d=ready]",
+    "wait": 1200
+  }
 ]

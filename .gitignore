@@ -19,3 +19,8 @@ scripts/pavillon/__pycache__/
 
 # IV Web screenshots: raw captures
 scripts/web/out/
+
+# Mocassin ouvert showcase: npm tools and raw poster renders
+scripts/mocassin-ouvert/node_modules
+scripts/mocassin-ouvert/package-lock.json
+scripts/mocassin-ouvert/out/

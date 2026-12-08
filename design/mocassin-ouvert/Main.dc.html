@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mocassin ouvert — configurateur</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<script src="./assets/719dc998dd8d1cc13c83c7568ee16bac.js"></script>
+<script src="./assets/71a736bf646102640108680bc4afb5af.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&amp;family=Inter:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#EEEDEA}
+a{color:#1C1A17}a:hover{color:#6A3820}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #6A3820;outline-offset:3px}
+.stage{position:absolute;top:0;left:0;right:0;bottom:150px}
+.gtoggle{background:none;border:0;color:#1C1A17;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.gtoggle:hover{color:#6A3820}
+.vlink{background:none;border:0;color:#5F5A53}
+.vlink:hover{color:#1C1A17}
+.foot{background:none;border:0;color:#5F5A53;border-bottom:1px solid transparent}
+.foot .ico{color:#B1ABA3;transition:color .2s}
+.foot:hover{color:#1C1A17}
+.foot.on{color:#1C1A17;border-bottom-color:#1C1A17}
+.foot.on .ico{color:#1C1A17}
+.step{background:none;border:0;color:#1C1A17}
+.step:hover{color:#6A3820}
+.size{background:transparent;border:0;color:#1C1A17;-moz-appearance:textfield;appearance:textfield}
+.size::-webkit-outer-spin-button,.size::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cta{background:#1C1A17;color:#F6F5F2;border:0;transition:background .2s}
+.cta:hover{background:#3A2418}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:#F6F5F2;transform:translateY(calc(100% - 36px));transition:transform .55s cubic-bezier(.2,.7,.1,1)}
+.drawer:hover,.drawer:focus-within,.drawer.open{transform:translateY(0)}
+.drawer .chev{transition:transform .4s}
+.drawer:hover .chev,.drawer:focus-within .chev,.drawer.open .chev{transform:rotate(180deg)}
+.handle{background:none;border:0;color:#6B655E}
+.handle:hover{color:#1C1A17}
+.views{display:flex}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:28px 40px}
+.bar{padding:0 40px 28px}
+@media (max-width:760px){.stage{bottom:340px}.views{display:none}.hdr{grid-template-columns:auto auto;justify-content:space-between;padding:20px}.hdr h1{font-size:15px}.bar{padding:0 20px 24px}}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-height: 640px; overflow: hidden; background: #EEEDEA; color: #1C1A17; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<div class="stage">
+<canvas data-foot3d="1" ref="{{ setCanvas }}" role="img" aria-label="{{ canvasLabel }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab"></canvas>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+<p role="status" style="position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; font-size: 12px; letter-spacing: 0.06em; color: #6B655E; pointer-events: none">Ajustement de la forme…</p>
+</sc-if>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+<p style="position: absolute; top: 45%; left: 0; right: 0; margin: 0 auto; max-width: 340px; text-align: center; font-size: 14px; color: #4A453F">La vue 3D n’a pas pu démarrer dans ce navigateur.</p>
+</sc-if>
+</div>
+
+<header class="hdr" style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; align-items: center; gap: 16px; pointer-events: none">
+<p style="margin: 0; justify-self: start; font-family: 'Bodoni Moda', serif; font-size: 22px; line-height: 1.2; pointer-events: auto">Je suis <button class="gtoggle" onClick="{{ toggleGender }}" title="Changer" style="padding: 0; font: italic 400 22px 'Bodoni Moda', serif; cursor: pointer">{{ genderPhrase }}</button></p>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase">[Marque]</h1>
+<div class="views" style="justify-self: end; align-items: center; gap: 18px; font-size: 12px; letter-spacing: 0.04em; pointer-events: auto">
+<button class="vlink" onClick="{{ view34 }}" style="padding: 12px 0; cursor: pointer">3/4</button>
+<button class="vlink" onClick="{{ viewProfil }}" style="padding: 12px 0; cursor: pointer">Profil</button>
+<button class="vlink" onClick="{{ viewDessus }}" style="padding: 12px 0; cursor: pointer">Dessus</button>
+</div>
+</header>
+
+<div class="bar" style="position: absolute; left: 0; right: 0; bottom: 36px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 56px; row-gap: 20px">
+
+<div role="group" aria-label="Type de pied" style="display: flex; align-items: flex-end; gap: 28px">
+<button class="{{ clsEgyptien }}" aria-pressed="{{ isEgyptien }}" onClick="{{ pickEgyptien }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
+<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="4" width="16" height="46" rx="8"></rect><rect x="25" y="10" width="11" height="40" rx="5.5"></rect><rect x="39" y="16" width="10" height="34" rx="5"></rect><rect x="52" y="22" width="9.5" height="28" rx="4.75"></rect><rect x="64.5" y="28" width="9" height="22" rx="4.5"></rect></svg>
+Égyptien
+</button>
+<button class="{{ clsGrec }}" aria-pressed="{{ isGrec }}" onClick="{{ pickGrec }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
+<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="10" width="16" height="40" rx="8"></rect><rect x="25" y="4" width="11" height="46" rx="5.5"></rect><rect x="39" y="11" width="10" height="39" rx="5"></rect><rect x="52" y="18" width="9.5" height="32" rx="4.75"></rect><rect x="64.5" y="26" width="9" height="24" rx="4.5"></rect></svg>
+Grec
+</button>
+<button class="{{ clsCarre }}" aria-pressed="{{ isCarre }}" onClick="{{ pickCarre }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
+<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="5" width="16" height="45" rx="8"></rect><rect x="25" y="5" width="11" height="45" rx="5.5"></rect><rect x="39" y="6" width="10" height="44" rx="5"></rect><rect x="52" y="15" width="9.5" height="35" rx="4.75"></rect><rect x="64.5" y="24" width="9" height="26" rx="4.5"></rect></svg>
+Carré
+</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px">
+<label for="pointure" style="font-size: 13px; color: #5F5A53">Pointure</label>
+<div style="display: flex; align-items: center; border: 1px solid #C9C5BE; border-radius: 999px">
+<button class="step" onClick="{{ dec }}" aria-label="Pointure inférieure" style="width: 44px; height: 44px; padding: 0; font-size: 18px; cursor: pointer">−</button>
+<input id="pointure" class="size" type="number" inputMode="numeric" min="{{ minSize }}" max="{{ maxSize }}" step="1" value="{{ sizeText }}" onChange="{{ onSizeInput }}" onBlur="{{ onSizeBlur }}" style="width: 48px; height: 44px; padding: 0; text-align: center; font-size: 17px; font-weight: 500">
+<button class="step" onClick="{{ inc }}" aria-label="Pointure supérieure" style="width: 44px; height: 44px; padding: 0; font-size: 18px; cursor: pointer">+</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px">
+<p style="margin: 0; font-size: 16px; font-weight: 500">[PRIX] €</p>
+<button class="cta" style="height: 52px; padding: 0 32px; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; cursor: pointer">Je souhaite précommander</button>
+</div>
+
+</div>
+
+<div class="{{ drawerCls }}">
+<button class="handle" onClick="{{ toggleDrawer }}" aria-expanded="{{ drawerOpen }}" aria-label="Les trois formes de pied" style="display: flex; width: 100%; height: 36px; padding: 0; align-items: center; justify-content: center; border-top: 1px solid #DEDAD3; cursor: pointer">
+<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+</button>
+<div style="background: #F6F5F2; box-sizing: border-box; padding: 36px 40px 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 64px">
+<div style="flex: 0 1 300px; min-width: 0; display: flex; gap: 20px; align-items: flex-start">
+<svg width="72" height="58" viewBox="0 0 80 64" fill="#1C1A17" aria-hidden="true" style="flex: none"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="4" width="16" height="46" rx="8"></rect><rect x="25" y="10" width="11" height="40" rx="5.5"></rect><rect x="39" y="16" width="10" height="34" rx="5"></rect><rect x="52" y="22" width="9.5" height="28" rx="4.75"></rect><rect x="64.5" y="28" width="9" height="22" rx="4.5"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 22px; line-height: 1.2">Égyptien</p><p style="margin: 0; font-size: 13px; color: #4A453F">Le gros orteil est le plus long, les autres descendent en ligne oblique.</p></div>
+</div>
+<div style="flex: 0 1 300px; min-width: 0; display: flex; gap: 20px; align-items: flex-start">
+<svg width="72" height="58" viewBox="0 0 80 64" fill="#1C1A17" aria-hidden="true" style="flex: none"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="10" width="16" height="40" rx="8"></rect><rect x="25" y="4" width="11" height="46" rx="5.5"></rect><rect x="39" y="11" width="10" height="39" rx="5"></rect><rect x="52" y="18" width="9.5" height="32" rx="4.75"></rect><rect x="64.5" y="26" width="9" height="24" rx="4.5"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 22px; line-height: 1.2">Grec</p><p style="margin: 0; font-size: 13px; color: #4A453F">Le deuxième orteil dépasse le gros orteil : la ligne forme une pointe.</p></div>
+</div>
+<div style="flex: 0 1 300px; min-width: 0; display: flex; gap: 20px; align-items: flex-start">
+<svg width="72" height="58" viewBox="0 0 80 64" fill="#1C1A17" aria-hidden="true" style="flex: none"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="5" width="16" height="45" rx="8"></rect><rect x="25" y="5" width="11" height="45" rx="5.5"></rect><rect x="39" y="6" width="10" height="44" rx="5"></rect><rect x="52" y="15" width="9.5" height="35" rx="4.75"></rect><rect x="64.5" y="24" width="9" height="26" rx="4.5"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 22px; line-height: 1.2">Carré</p><p style="margin: 0; font-size: 13px; color: #4A453F">Les premiers orteils ont presque la même longueur : la ligne est droite.</p></div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"leather":{"editor":"color","default":"#6A3820","options":["#6A3820","#2A2320","#A27A5A","#4A2A1E"],"section":"Modèle 3D"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  st(k, d) {
+    var s = this.state || {};
+    return s[k] !== undefined && s[k] !== null ? s[k] : d;
+  }
+  range(g) {
+    return g === 'homme' ? [39, 47] : [35, 42];
+  }
+  curSize() {
+    var g = this.st('gender', 'femme');
+    var r = this.range(g);
+    var s = this.st('size', null);
+    return typeof s === 'number' && s >= r[0] && s <= r[1] ? s : (g === 'homme' ? 42 : 38);
+  }
+  footLenMm(size) {
+    return size * 6.667 - 12;
+  }
+  componentDidMount() {
+    this._alive = true;
+    this.tryInit(0);
+  }
+  componentWillUnmount() {
+    this._alive = false;
+    clearTimeout(this._t);
+    if (this.viewer) this.viewer.dispose();
+    this.viewer = null;
+  }
+  componentDidUpdate() {
+    this.sync();
+  }
+  tryInit(n) {
+    if (!this._alive || this.viewer) return;
+    var c = this.canvasEl || (typeof document !== 'undefined' ? document.querySelector('canvas[data-foot3d]') : null);
+    if (!c || !window.THREE || !window.createFootViewer) {
+      if (n < 150) {
+        clearTimeout(this._t);
+        this._t = setTimeout(() => this.tryInit(n + 1), 100);
+      } else if (!this.st('failed', false)) {
+        this.setState({ failed: true, loading: false });
+      }
+      return;
+    }
+    try {
+      this.viewer = window.createFootViewer(c, window.THREE, window.FOOTGEO, {
+        quality: window.innerWidth < 700 ? 1.25 : 1,
+        onLoading: (b) => {
+          if (this._alive && this.st('loading', true) !== b) this.setState({ loading: b });
+        }
+      });
+    } catch (e) {
+      this.viewer = null;
+      this.setState({ failed: true, loading: false });
+      return;
+    }
+    this._applied = {};
+    this.sync();
+  }
+  sync() {
+    var v = this.viewer;
+    if (!v) return;
+    var a = this._applied;
+    var g = this.st('gender', 'femme');
+    var f = this.st('foot', 'egyptien');
+    var s = this.curSize();
+    var leather = this.props.leather ?? '#6A3820';
+    if (a.g !== g || a.f !== f) { a.g = g; a.f = f; v.setModel(f, g); }
+    if (a.s !== s) { a.s = s; v.setScale(this.footLenMm(s) / this.footLenMm(40)); }
+    if (a.l !== leather) { a.l = leather; v.setLeather(leather); }
+  }
+  setSize(n) {
+    var r = this.range(this.st('gender', 'femme'));
+    n = Math.max(r[0], Math.min(r[1], n));
+    this.setState({ size: n, sizeText: String(n) });
+  }
+  renderVals() {
+    if (!this._h) {
+      this._h = {
+        setCanvas: (el) => {
+          this.canvasEl = el;
+          if (el && this._alive && !this.viewer) this.tryInit(0);
+        },
+        toggleGender: () => {
+          var g = this.st('gender', 'femme') === 'femme' ? 'homme' : 'femme';
+          var r = this.range(g);
+          var cur = this.curSize();
+          var n = cur >= r[0] && cur <= r[1] ? cur : (g === 'homme' ? 42 : 38);
+          this.setState({ gender: g, size: n, sizeText: String(n) });
+        },
+        pickEgyptien: () => this.setState({ foot: 'egyptien' }),
+        pickGrec: () => this.setState({ foot: 'grec' }),
+        pickCarre: () => this.setState({ foot: 'carre' }),
+        dec: () => this.setSize(this.curSize() - 1),
+        inc: () => this.setSize(this.curSize() + 1),
+        onSizeInput: (e) => {
+          var t = e && e.target ? e.target.value : '';
+          var n = parseInt(t, 10);
+          var r = this.range(this.st('gender', 'femme'));
+          if (!isNaN(n) && n >= r[0] && n <= r[1]) this.setState({ sizeText: t, size: n });
+          else this.setState({ sizeText: t });
+        },
+        onSizeBlur: () => this.setState({ sizeText: String(this.curSize()) }),
+        toggleDrawer: () => this.setState({ drawer: !this.st('drawer', false) }),
+        view34: () => { if (this.viewer) this.viewer.view('trois'); },
+        viewProfil: () => { if (this.viewer) this.viewer.view('profil'); },
+        viewDessus: () => { if (this.viewer) this.viewer.view('dessus'); }
+      };
+    }
+    var h = this._h;
+    var g = this.st('gender', 'femme');
+    var f = this.st('foot', 'egyptien');
+    var size = this.curSize();
+    var r = this.range(g);
+    var names = { egyptien: 'égyptien', grec: 'grec', carre: 'carré' };
+    var open = this.st('drawer', false);
+    return {
+      setCanvas: h.setCanvas,
+      loading: this.st('loading', true) && !this.st('failed', false),
+      failed: this.st('failed', false),
+      canvasLabel: 'Vue 3D du mocassin ouvert sur un pied ' + names[f] + ', pointure ' + size + '. Faites glisser pour faire pivoter.',
+      genderPhrase: g === 'homme' ? 'un homme' : 'une femme',
+      toggleGender: h.toggleGender,
+      clsEgyptien: f === 'egyptien' ? 'foot on' : 'foot',
+      clsGrec: f === 'grec' ? 'foot on' : 'foot',
+      clsCarre: f === 'carre' ? 'foot on' : 'foot',
+      isEgyptien: f === 'egyptien',
+      isGrec: f === 'grec',
+      isCarre: f === 'carre',
+      pickEgyptien: h.pickEgyptien,
+      pickGrec: h.pickGrec,
+      pickCarre: h.pickCarre,
+      minSize: r[0],
+      maxSize: r[1],
+      sizeText: this.st('sizeText', String(size)),
+      onSizeInput: h.onSizeInput,
+      onSizeBlur: h.onSizeBlur,
+      dec: h.dec,
+      inc: h.inc,
+      drawerCls: open ? 'drawer open' : 'drawer',
+      drawerOpen: open,
+      toggleDrawer: h.toggleDrawer,
+      view34: h.view34,
+      viewProfil: h.viewProfil,
+      viewDessus: h.viewDessus
+    };
+  }
+}
+</script>
+</body>
+</html>

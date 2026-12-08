@@ -9,7 +9,13 @@
   - III Motion — portfolio: show the result first, the making-of after.
   - IV Web — professional references (LinkedIn, friends, associations): client,
     need, what was delivered, link. Sites made for others come before
-    Florian's own, and every reference shows a capture of its home page.
+    Florian's own, then the showcases hosted here (concepts such as Mocassin
+    ouvert) last; every reference shows a capture of its home page, and the
+    capture links to the site.
+  - A showcase keeps the studio header to leave it (no footer) and stays
+    faithful to its mockup; mockup placeholders (`[Marque]`, `[PRIX]`) are
+    replaced by Florian's answer or left out, and a button that cannot work
+    on a showcase says so instead of pretending.
   - V Others — personal projects and notes (shaping, composites…).
 - No visible placeholders on the live site (`[DATE]`, `[LICENCE]`, "lorem").
   Leave the element out and log the missing fact in

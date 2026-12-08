@@ -2,7 +2,8 @@
 # my own sites.
 #
 #   - name: Nom du site            (required)
-#     url: https://exemple.fr/     (required)
+#     url: https://exemple.fr/     (required; a path such as /web/x/ for a
+#                                   showcase hosted here, see _layouts/showcase.html)
 #     for: Association X           (client / for whom; "Moi" for own projects)
 #     year: 2025
 #     kind: Site vitrine           (vitrine, boutique, documentation, landing…)
@@ -83,3 +84,17 @@
   text: >-
     Le site de mon atelier de shape : boards, accessoires de foil, galerie et
     carnet de fabrication.
+
+- name: Mocassin ouvert
+  url: /web/mocassin-ouvert/
+  for: Une amie
+  kind: Concept · Page produit 3D
+  stack: [three.js, WebGL]
+  text: >-
+    Le concept d'une page produit pour une amie : un mocassin ouvert en 3D à
+    tourner à la souris ou au doigt, la forme du pied et la pointure.
+  image: /assets/img/web/mocassin-ouvert.webp
+  alt: >-
+    La vitrine Mocassin ouvert : le mocassin en cuir brun sur un pied, vu de
+    trois quarts, au-dessus du choix de la forme du pied, de la pointure et du
+    bouton de précommande.

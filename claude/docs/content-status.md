@@ -12,7 +12,8 @@
 | `/logiciel/` | live | free-software / Linux / infra projects to list |
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
 | `/motion/` | live, empty gallery | every render (thumbnail 16:9, video link, software, year) |
-| `/web/` | live, six references with home-page captures | year and stack of each site (only studio-xci.fr has a stack), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
+| `/web/` | live, six references with home-page captures, then the Mocassin ouvert showcase | year and stack of each site (only studio-xci.fr and the showcase have one), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
+| `/web/mocassin-ouvert/` | live showcase: the design export's 3D product page (gender, three foot shapes, size, views, order button in demo mode) | the price (the mockup's `[PRIX] €`), the friend's brand name if it should replace « Mocassin ouvert » |
 | `/others/` | live | — |
 | `/others/shaper/` | live | materials actually used, process details, photos |
 
@@ -48,6 +49,11 @@
    level budget needs 110 W / 8 Ω for the driver and 600 W / 4 Ω for the
    pair). Settled: 220 × 220 × 220 mm printer bed; the two 12″ can be stacked
    vertically.
+10. Mocassin ouvert: which price goes before « Je souhaite précommander »
+    (set `price:` in `web/mocassin-ouvert.html`)? Should the friend's brand
+    name replace « Mocassin ouvert », and can the card name her? Settled: a
+    concept for a friend, listed last in IV Web; the brand position shows
+    « Mocassin ouvert »; the order button stays in demo mode.
 
 ## Sources of the facts already published
 
@@ -81,6 +87,10 @@
   animal communication and kinesiology in Nantes; Association POULE UP,
   Nantes, yearly music festival and parties, ticketing on HelloAsso.
 - IV Web screenshots — real captures of each home page by `scripts/web/`.
+- Mocassin ouvert — the design export Florian sent (`design/mocassin-ouvert/`:
+  texts, foot shapes and their descriptions, size ranges, colours, geometry,
+  viewer) and his answers: a concept for a friend, brand shown as « Mocassin
+  ouvert », card at the end of the list.
 - Florian's brief — XCI = 91, the five universes, Thomann's agreement, horn
   targets (80° H × 40° V, 800 Hz or 1 kHz).
 - Horn article: Keele's rule of thumb (mouth ≈ 25 400 / (angle × f)) and

@@ -75,7 +75,9 @@ live elsewhere (the existing cards use DejaVu Sans Bold for the titles).
 (1280 × 800 window at 2×, Playwright) and writes
 `assets/img/web/<slug>.webp` (1280 × 800). The sites are listed in
 `scripts/web/sites.json` with their per-site tweaks (dialogs to pre-dismiss,
-wait time). The session needs network access to the sites: the
+wait time, a selector to wait for). A showcase hosted here is captured from
+the local server before its first deploy:
+`STUDIO_ORIGIN=http://localhost:4000 scripts/web/make-shots.sh mocassin-ouvert`. The session needs network access to the sites: the
 `www-studio-xci` cloud environment allows the six hosts. Rerun it after a
 site's redesign.
 
@@ -97,3 +99,12 @@ cores for the retained design, 1/6 octave plus the 6.3–10 kHz points).
   writes the STL inputs, `python3 -m http.server 8765` serves the folder,
   `node shoot.js views.json` renders at 2400 × 1650, `python3 finish.py
   ../../../assets/img/pavillon` crops and saves 1600 × 1100 WebP.
+
+### Mocassin ouvert showcase
+
+Everything generated comes from `scripts/mocassin-ouvert/` (commands in its
+README): `build-three.sh` (three.js r149 subset, npm), `poster.js` (still
+render through Playwright), `og-card.sh` (social card from the IV Web raw
+capture). `mocassin.js` and `mocassin.css` are edited by hand. Rerun the
+poster after any change to the model, materials, lights or camera, then the
+IV Web capture and the social card.

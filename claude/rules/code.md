@@ -6,7 +6,17 @@
   `actions/jekyll-build-pages` and deploys. Change that workflow only when the
   user asks.
 - No JavaScript unless a feature cannot work without it. Pages must be fully
-  readable with JS off.
+  readable with JS off (a 3D view falls back to a still render of itself).
+- Showcases (IV Web pages built in someone else's design, `layout: showcase`)
+  are the one exception to one-CSS / no-JS: their own CSS, JS and images live
+  in `assets/showcase/<slug>/`, are loaded by that page only (front matter
+  `styles`, `scripts`, `preload`, `fonts`), and their CSS is scoped to the
+  showcase's root class. No framework: port a React export to plain JS.
+- 3D in a showcase: keep the three.js version of the design export (a newer
+  one changes the lighting), bundle only the classes in use
+  (`scripts/<slug>/build-three.sh`), build heavy geometry in a Web Worker
+  before three.js has loaded, redraw only when something moved, show a still
+  render until the first frame, and check it on a phone viewport.
 - CSS lives in `assets/css/main.css`. Colours, fonts and type treatment come
   from the universe tokens (`[data-universe="…"]` custom properties). Never
   hard-code a universe colour in a component: use `var(--accent)` etc.

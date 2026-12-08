@@ -2,6 +2,8 @@
 // as a visitor sees it on a 1280 x 800 desktop window, at 2x for a sharp resize.
 // Usage: node shoot.js sites.json <out-dir> [slug ...]
 // Uses the pre-installed Playwright + Chromium (require('playwright')).
+// STUDIO_ORIGIN=http://localhost:4000 captures the studio-xci.fr pages (the
+// showcases) from a local build, e.g. before their first deploy.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -38,11 +40,13 @@ const { chromium } = require('playwright');
     const page = await ctx.newPage();
     try {
       fs.rmSync(path.join(outDir, `${site.slug}.png`), { force: true });
-      const res = await page.goto(site.url, { waitUntil: 'networkidle', timeout: 60000 })
+      const url = process.env.STUDIO_ORIGIN ? site.url.replace('https://studio-xci.fr', process.env.STUDIO_ORIGIN) : site.url;
+      const res = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
         .catch(e => { if (!/Timeout/.test(e.message)) throw e; }); // long-polling pages never go idle
       // Never publish an error page (e.g. a proxy's "upstream request failed").
-      if (res && res.status() >= 400) throw new Error(`HTTP ${res.status()} for ${site.url}`);
+      if (res && res.status() >= 400) throw new Error(`HTTP ${res.status()} for ${url}`);
       await page.evaluate(() => document.fonts.ready);
+      if (site.waitFor) await page.waitForSelector(site.waitFor, { state: 'attached', timeout: 60000 }); // e.g. a 3D view's first frame
       await page.waitForTimeout(site.wait || 2500); // let entrance animations finish
       const file = path.join(outDir, `${site.slug}.png`);
       await page.screenshot({ path: file });

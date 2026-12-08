@@ -18,6 +18,14 @@ set and is git-ignored.
 | `30-motion-liste.png` | `29a8c4031459d296eab09a37b186e9cc` | **blank** | `/motion/` |
 | `40-web-references.png` | `11ef8e8787fd6af3593b7e9a278058a2` | **blank** | `/web/` |
 | `50-others.png` | `69ed96214e160008054eeb3c0186e93c` | **blank** | `/others/` |
+| `60-web-mocassin-ouvert.png` | `7fa542fcfc3a30065fee4a971ef0476f` | ok (capture of the export, 1440 × 900) | `/web/mocassin-ouvert/` |
+| `61-web-mocassin-ouvert-mobile.png` | `b736b057bd74b06024d2ab7d52a88596` | ok (capture of the export, 390 × 844) | `/web/mocassin-ouvert/` on phones |
+
+The Mocassin ouvert design came as an interactive export (a live 3D page, not
+a PNG), kept in `design/mocassin-ouvert/`: `Main.dc.html` (markup, styles and
+logic) and `foot-viewer.js` (geometry and three.js viewer). Files 60 and 61
+are captures of that export at 2× (desktop, and 390 px wide for its
+`max-width: 760px` rules), taken so it can be compared like the other mockups.
 
 The seven blank files were exported empty: those pages were designed in code,
 extending the identities of the three article mockups. Re-exported files must
@@ -87,9 +95,11 @@ III, IV and V are code-side designs, pending real mockups.
   desktop + phone row is 3.2 fr / 1 fr.
 - IV Web reference cards: a browser chrome bar (three dots + host) over a
   16:10 capture of the site's home page as seen in a 1280 × 800 window
-  (`object-fit: cover`, top), then kind, name, text, "Pour :" and stack, and
-  the link. The site name shrinks on phones and may break before the domain
-  dot (`<wbr>`), never inside a word unless nothing else fits. A card without
+  (`object-fit: cover`, top; it links to the site and zooms 2 % on hover),
+  then kind, name, text, "Pour :" and stack, and the link ("Voir le site" ↗,
+  or "Voir la vitrine" → for a showcase hosted here). The site name shrinks
+  on phones and may break before the domain dot (`<wbr>`), never inside a
+  word unless nothing else fits. A card without
   `image` shows the chrome bar only.
 - Video (`video.html`): the YouTube player in a 16:9 frame with the desktop
   capture's treatment (1 px `--line` border, 10 px radius, `--surface`
@@ -117,6 +127,44 @@ III, IV and V are code-side designs, pending real mockups.
   convention): front view, side section on its right, top section below.
 - 3D renders (three.js, offline): printed parts in light grey, the second
   part type in amber, the driver as a dark schematic cylinder.
+
+## Showcase: Mocassin ouvert (`/web/mocassin-ouvert/`)
+
+Its own identity, not a universe's: `assets/showcase/mocassin-ouvert/mocassin.css`,
+scoped to `.mo`, values from `Main.dc.html`.
+
+- Stage `#eeedea`, drawer `#f6f5f2`, ink `#1c1a17`, text `#4a453f` /
+  `#5f5a53` / `#6b655e`, inactive icons `#b1aba3`, lines `#c9c5be` /
+  `#dedad3`, leather `#6a3820` (hover and focus ring), button hover `#3a2418`.
+- Bodoni Moda 400 (roman and italic, optical size) for the brand, the
+  « Je suis *une femme* » toggle and the shape names; Inter 400/500 for the rest.
+- Full-height page: a top line (gender toggle · brand in spaced capitals ·
+  *3/4 Profil Dessus*) over the 3D stage, a bottom bar (three foot-shape
+  buttons with toe icons, the size stepper in a pill, the black order
+  button), and a drawer whose handle (36 px, chevron) opens the three shape
+  descriptions.
+- 3D: skin `#d6bba3`, leather upper with clear coat, darker piping (leather ×
+  0.78), dark sole, soft cast shadow and contact blob on an invisible ground.
+
+Differences from the export, and why:
+
+- The studio header stays on top (to leave the showcase); no studio footer.
+- Brand: « Mocassin ouvert » instead of `[Marque]`. Price: left out until
+  Florian gives it (`price:` front matter). The order button stays and
+  answers, under the model, that this is a demonstration page where
+  pre-orders are not open, with the chosen foot shape and size.
+- A still render (`poster-*.webp`) holds the place until the first frame and
+  replaces the 3D view without WebGL or without JavaScript (then the bar is
+  hidden and the shape descriptions are shown open).
+- Phones (≤ 760 px): the export's rules, plus a smaller top line (19 px toggle,
+  14 px brand that may wrap: « Mocassin ouvert » is longer than `[Marque]`),
+  a tighter bar, and the stage taking whatever height is left instead of a
+  fixed 340 px reserve. Phones held sideways (≤ 520 px high) get a one-line
+  bar and no minimum height, so nothing is below the fold.
+- The drawer opens on hover only with a mouse (`hover: hover`); a tap or a
+  click on the handle toggles it, Escape closes it.
+- Keyboard: the canvas is focusable and turns with the arrow keys
+  (Home = 3/4 view).
 
 ## Deliberate differences from the mockups
 

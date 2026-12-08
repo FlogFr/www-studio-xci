@@ -1,0 +1,150 @@
+/* Mocassin ouvert — IV Web showcase (/web/mocassin-ouvert/).
+   The design export's own identity (design/mocassin-ouvert/Main.dc.html), scoped
+   to .mo: warm grey stage, Bodoni Moda + Inter, ink buttons. Only this page
+   loads it; the site header above comes from main.css. */
+
+.mo {
+  --mo-bg: #eeedea;
+  --mo-panel: #f6f5f2;
+  --mo-ink: #1c1a17;
+  --mo-ink-2: #4a453f;
+  --mo-muted: #5f5a53;
+  --mo-faint: #6b655e;
+  --mo-icon: #b1aba3;
+  --mo-line: #c9c5be;
+  --mo-line-2: #dedad3;
+  --mo-leather: #6a3820;
+  --mo-cta-hover: #3a2418;
+  --mo-serif: "Bodoni Moda", "Didot", Georgia, serif;
+  --mo-sans: "Inter", system-ui, sans-serif;
+
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  padding-bottom: 36px; /* the closed drawer's handle */
+  overflow: hidden;
+  background: var(--mo-bg);
+  color: var(--mo-ink);
+  font: 14px/1.5 var(--mo-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+/* :where() keeps these resets below the component rules */
+:where(.mo) button, :where(.mo) input { font-family: inherit; color: inherit; }
+:where(.mo) button { cursor: pointer; }
+.mo :focus-visible { outline: 2px solid var(--mo-leather); outline-offset: 3px; }
+
+/* ---- Stage: still image, then the live canvas ---- */
+.mo-stage { position: relative; flex: 1; min-height: 200px; }
+.mo-poster, .mo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mo-poster { object-fit: contain; pointer-events: none; transition: opacity .45s ease; }
+.mo.is-live .mo-poster { opacity: 0; }
+.mo-canvas { display: block; touch-action: none; cursor: grab; }
+.mo-canvas:focus-visible { outline-offset: -4px; }
+.mo-status {
+  position: absolute; left: 20px; right: 20px; bottom: 12px; margin: 0;
+  text-align: center; font-size: 12px; letter-spacing: .06em; color: var(--mo-faint); pointer-events: none;
+}
+.mo-status.is-note { font-size: 13px; letter-spacing: .02em; color: var(--mo-ink-2); }
+
+/* ---- Top line: who · brand · views ---- */
+.mo-hdr {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px;
+  padding: 28px 40px; pointer-events: none;
+}
+.mo-who { margin: 0; justify-self: start; font: 400 22px/1.2 var(--mo-serif); pointer-events: auto; }
+.mo-gender {
+  padding: 0; background: none; border: 0; font: italic 400 22px/1.2 var(--mo-serif);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px;
+}
+.mo-gender:hover { color: var(--mo-leather); }
+.mo-brand { margin: 0; font: 400 20px/1.2 var(--mo-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--mo-ink); }
+.mo-views { display: flex; justify-self: end; align-items: center; gap: 18px; font-size: 12px; letter-spacing: .04em; pointer-events: auto; }
+.mo-views button { padding: 12px 0; background: none; border: 0; color: var(--mo-muted); }
+.mo-views button:hover { color: var(--mo-ink); }
+
+/* ---- Bottom bar: foot shape · size · order ---- */
+.mo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 56px;
+  padding: 34px 40px 28px;
+}
+.mo-feet { display: flex; align-items: flex-end; gap: 28px; }
+.mo-foot {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 0 8px;
+  background: none; border: 0; border-bottom: 1px solid transparent; font-size: 13px; color: var(--mo-muted);
+}
+.mo-foot svg { width: 40px; height: 32px; color: var(--mo-icon); transition: color .2s; }
+.mo-foot:hover { color: var(--mo-ink); }
+.mo-foot[aria-pressed="true"] { color: var(--mo-ink); border-bottom-color: var(--mo-ink); }
+.mo-foot[aria-pressed="true"] svg { color: var(--mo-ink); }
+
+.mo-size { display: flex; align-items: center; gap: 12px; }
+.mo-size label { font-size: 13px; color: var(--mo-muted); }
+.mo-stepper { display: flex; align-items: center; border: 1px solid var(--mo-line); border-radius: 999px; }
+.mo-stepper button { width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 999px; font-size: 18px; }
+.mo-stepper button:hover { color: var(--mo-leather); }
+.mo-stepper input {
+  width: 48px; height: 44px; padding: 0; background: transparent; border: 0; text-align: center;
+  font-size: 17px; font-weight: 500; -moz-appearance: textfield; appearance: textfield;
+}
+.mo-stepper input::-webkit-outer-spin-button, .mo-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.mo-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
+.mo-price { margin: 0; font-size: 16px; font-weight: 500; }
+.mo-cta {
+  height: 52px; padding: 0 32px; background: var(--mo-ink); color: var(--mo-panel); border: 0;
+  font-size: 14px; font-weight: 500; letter-spacing: .04em; transition: background-color .2s;
+}
+.mo-cta:hover { background: var(--mo-cta-hover); }
+
+/* ---- Drawer: the three foot shapes ---- */
+.mo-drawer {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--mo-panel);
+  transform: translateY(calc(100% - 36px)); transition: transform .55s cubic-bezier(.2, .7, .1, 1);
+}
+.mo-drawer.is-open { transform: none; }
+@media (hover: hover) and (pointer: fine) { .mo-drawer:hover { transform: none; } }
+.mo-handle {
+  display: flex; width: 100%; height: 36px; padding: 0; align-items: center; justify-content: center;
+  background: none; border: 0; border-top: 1px solid var(--mo-line-2); color: var(--mo-faint);
+}
+.mo-handle:hover { color: var(--mo-ink); }
+.mo-handle svg { transition: transform .4s; }
+.mo-drawer.is-open .mo-handle svg { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .mo-drawer:hover .mo-handle svg { transform: rotate(180deg); } }
+.mo-shapes { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 64px; padding: 36px 40px 48px; }
+.mo-shape { flex: 0 1 300px; min-width: 0; display: flex; gap: 20px; align-items: flex-start; }
+.mo-shape svg { flex: none; width: 72px; height: 58px; color: var(--mo-ink); }
+.mo-shape h3 { margin: 0 0 6px; font: 400 22px/1.2 var(--mo-serif); color: var(--mo-ink); }
+.mo-shape p { margin: 0; font-size: 13px; color: var(--mo-ink-2); }
+
+/* ---- Without JavaScript: the still image and the shapes, no dead controls ---- */
+.no-js .mo-canvas, .no-js .mo-bar, .no-js .mo-handle { display: none; }
+.no-js .mo-who, .no-js .mo-views { visibility: hidden; } /* keep the brand centred */
+.no-js .mo-drawer { position: static; transform: none; }
+.no-js .mo { padding-bottom: 0; }
+
+/* ---- Phones ---- */
+@media (max-width: 760px) {
+  .mo { min-height: 500px; }
+  .mo-hdr { grid-template-columns: auto minmax(0, 1fr); padding: 18px 20px; }
+  .mo-who, .mo-gender { font-size: 19px; }
+  .mo-brand { justify-self: end; text-align: right; font-size: 14px; letter-spacing: .14em; }
+  .mo-views { display: none; }
+  .mo-bar { gap: 14px 32px; padding: 8px 20px 18px; }
+  .mo-cta { height: 48px; }
+  .mo-shapes { gap: 20px; padding: 24px 20px 32px; }
+  .mo-shape svg { width: 56px; height: 45px; }
+  .mo-shape h3 { font-size: 20px; }
+}
+/* Phones held sideways: everything on one screen, the bar on one line */
+@media (max-height: 520px) and (min-width: 600px) {
+  .mo, .mo-stage { min-height: 0; }
+  .mo-hdr { padding: 12px 24px; }
+  .mo-bar { gap: 10px 24px; padding: 6px 24px 10px; }
+  .mo-foot { gap: 2px; padding-bottom: 4px; }
+  .mo-foot svg { width: 32px; height: 26px; }
+  .mo-cta { height: 44px; }
+}

@@ -23,7 +23,9 @@
   `shots.html`.
 - IV Web captures: `scripts/web/make-shots.sh` only (1280 × 800 WebP of the
   live home page, dialogs dismissed, never retouched), with an `alt` in
-  `_data/web.yml` that says what the capture shows.
+  `_data/web.yml` that says what the capture shows. A showcase hosted here is
+  captured from the local build before its first deploy (`STUDIO_ORIGIN`),
+  once its 3D view has drawn, and gets its own social card.
 - Link between projects whenever it is natural (`related:` front matter and in
   the text). Cross-list a project in a second universe with `also_in:`.
 - Keep the site fast: one CSS file, no JS framework, fonts with
