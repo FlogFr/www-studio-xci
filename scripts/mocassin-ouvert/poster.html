@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mocassin ouvert — poster render</title>
-<!-- Rendered by poster.js: the page's own viewer, default model and view, on a
+<!-- Rendered by poster.js: the page's own viewer, default model and view (Greek foot, no sketches), on a
      transparent 1264 × 1000 canvas (the aspect at which the 3D framing fits
      height and width alike, so object-fit: contain matches the live canvas). -->
 <style>html, body { margin: 0; background: transparent; } canvas { display: block; width: 1264px; height: 1000px; }</style>
@@ -16,11 +16,11 @@
   var M = window.MocassinOuvert;
   var geo = M.createGeoSource(1, function () { window.posterError = 'geometry'; });
   var v = M.createFootViewer(document.querySelector('canvas'), THREE, geo, {
+    foot: 'grec', gender: 'femme', ghosts: false, // the page's default foot, without the sketches beside it
     preserve: true, noAuto: true, animate: false, adaptive: false, pixelRatio: 2,
     onFirstFrame: function () { setTimeout(function () { window.posterReady = true; }, 500); }
   });
   v.setLeather('#6A3820');
-  v.setModel('egyptien', 'femme');
   v.setScale(M.footLenMm(38) / M.footLenMm(40)); // the page's default: woman, size 38
 </script>
 </body>

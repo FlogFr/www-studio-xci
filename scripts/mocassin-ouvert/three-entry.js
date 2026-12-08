@@ -5,6 +5,6 @@ export {
   CanvasTexture, CatmullRomCurve3, Color, ColorManagement, DirectionalLight,
   DoubleSide, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, sRGBEncoding,
-  TubeGeometry, Vector3, WebGLRenderer
+  PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, sRGBEncoding,
+  TubeGeometry, Vector2, Vector3, WebGLRenderer
 } from 'three';

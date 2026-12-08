@@ -92,24 +92,37 @@ JavaScript. Every asset URL gets `?v=<build time>`.
 
 - `mocassin.js` (hand-written, not minified): the procedural geometry of the
   design export, unchanged (`footGeoFactory`: SDF foot, upper, sole and piping,
-  meshed with surface nets), the three.js viewer, and the page controls (no
+  meshed with surface nets), the three.js carousel, and the page controls (no
   React). The geometry runs in a Web Worker made from a Blob of the same
   functions, as soon as the script runs, while `three.r149.min.js` (preloaded)
-  downloads; one model at a time, the one asked for first, then the other two
-  foot shapes, then the other gender. Without a Worker, each model is built on
-  the main thread when asked. Geometry quality 1.25 under 700 px wide, else 1.
+  downloads; one model at a time: the chosen foot, then its neighbours, then
+  the third shape, then the other gender. Without a Worker, only the models
+  on screen are built, on the main thread. Geometry quality 1.25 under 700 px
+  wide, else 1.
+- Carousel: the three shapes in a row, Égyptien · Grec · Carré, Grec chosen
+  at load. The chosen foot is in colour; its neighbours are sketches (colour
+  faded to `#cdc8c1`, 42 % opacity, 84 % size, set back, no cast shadow; a
+  depth pre-pass keeps their back faces hidden) that peek from the stage
+  edges: centred on the edge on wide screens, nearer the middle on narrow
+  ones so a part of each stays visible. A critically damped spring slides the
+  row. A foot is chosen with the ring arrows (hidden past the ends), the
+  dots, a tap on a sketch (raycast) or ← / → on the canvas; dragging still
+  turns the foot (Shift + ← / → by keyboard). Sketches fade in once built.
 - Viewer: three.js r149 (the export's version; newer releases changed the
   lighting units, so the materials would need retuning), WebGL with alpha over
-  the page background, ACES tone mapping, PCF soft shadow map drawn only when
-  the model changes (the light and the model never move; the camera orbits),
-  shaders compiled while the first model is being built, pixel ratio ≤ 2 and
-  lowered by 0.25 steps (down to 1) when 45 frames in a row average more
-  than 36 ms. Drag (pointer events) or arrow keys turn it; *3/4*, *Profil*,
-  *Dessus* move the camera; a slow turn starts 5 s after the last touch.
-  `prefers-reduced-motion`: no turn, no inertia, no easing.
+  the page background, ACES tone mapping, PCF soft shadow map redrawn only
+  when something moved (the feet turned, the row slid, the size changed;
+  only the chosen foot casts), shaders compiled for every slot while the
+  first model is being built, pixel ratio ≤ 2 and lowered by 0.25 steps
+  (down to 1) when 45 frames in a row average more than 36 ms. Drag
+  (pointer events) turns the feet; *3/4*, *Profil*, *Dessus* set the angle;
+  a slow turn starts 5 s after the last touch. `prefers-reduced-motion`: no
+  turn, no inertia, no easing, the row jumps instead of sliding.
 - The page shows `poster-*.webp` until the first frame (cross-fade), and keeps
-  it when WebGL or the script fails. `<html data-mo3d="ready|failed">` marks
-  the outcome (the IV Web capture waits for it).
+  it when WebGL or the script fails. It shows the default foot alone, so the
+  sketches fade in after the cross-fade. `<html data-mo3d="ready|failed">`
+  marks the first frame or the failure, `data-mo3d-sketches="ready"` the
+  moment both neighbours are in (the IV Web capture waits for it).
 - Size range: 35–42 (une femme), 39–47 (un homme); the model is scaled by
   foot length (size × 6.667 − 12 mm, relative to size 40).
 

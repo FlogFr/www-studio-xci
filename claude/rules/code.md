@@ -12,6 +12,9 @@
   in `assets/showcase/<slug>/`, are loaded by that page only (front matter
   `styles`, `scripts`, `preload`, `fonts`), and their CSS is scoped to the
   showcase's root class. No framework: port a React export to plain JS.
+- A new design export of a showcase replaces the previous one in
+  `design/<slug>/` and its reference captures; port its changes by hand into
+  `assets/showcase/<slug>/` (never ship the export's React runtime).
 - 3D in a showcase: keep the three.js version of the design export (a newer
   one changes the lighting), bundle only the classes in use
   (`scripts/<slug>/build-three.sh`), build heavy geometry in a Web Worker

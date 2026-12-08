@@ -10,7 +10,7 @@ the Jekyll build (`scripts/` is in `exclude`). The hand-written files are
 | `package.json` | pinned tools: three 0.149.0 (r149, the design export's version), esbuild 0.24.0 |
 | `three-entry.js` | the three.js classes `mocassin.js` uses: add one here when the viewer needs it |
 | `build-three.sh` | bundles them into `assets/showcase/mocassin-ouvert/three.r149.min.js` (global `THREE`, ~430 KB, ~110 KB gzipped against 608 KB / 150 KB for the full build) |
-| `poster.html`, `poster.js` | render the still image shown before the first 3D frame and without WebGL: the page's own viewer, default model (woman, Egyptian foot, size 38, 3/4 view), on a 1264 × 1000 canvas at 2× → `poster-1600.webp` and `poster-800.webp` |
+| `poster.html`, `poster.js` | render the still image shown before the first 3D frame and without WebGL: the page's own viewer, default model alone, without the sketches beside it (woman, Greek foot, size 38, 3/4 view), on a 1264 × 1000 canvas at 2× → `poster-1600.webp` and `poster-800.webp` |
 | `og-card.sh` | social card `assets/img/og/mocassin-ouvert.jpg` (1200 × 630) from the IV Web raw capture, studio header cut off |
 | `out/` | raw poster render (git-ignored) |
 

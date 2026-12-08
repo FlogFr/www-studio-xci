@@ -7,7 +7,7 @@
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
 <script src="./assets/719dc998dd8d1cc13c83c7568ee16bac.js"></script>
-<script src="./assets/71a736bf646102640108680bc4afb5af.js"></script>
+<script src="./assets/8e7a131f4f81b1703307d3a8f6db2753.js"></script>
 </head>
 <body>
 <x-dc>
@@ -24,11 +24,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #6A3820;outline-offse
 .gtoggle:hover{color:#6A3820}
 .vlink{background:none;border:0;color:#5F5A53}
 .vlink:hover{color:#1C1A17}
-.foot{background:none;border:0;color:#5F5A53;border-bottom:1px solid transparent}
-.foot .ico{color:#B1ABA3;transition:color .2s}
-.foot:hover{color:#1C1A17}
-.foot.on{color:#1C1A17;border-bottom-color:#1C1A17}
-.foot.on .ico{color:#1C1A17}
+.nav{background:none;border:0;color:#1C1A17}
+.nav .ring{border:1px solid #C9C5BE;transition:border-color .2s,transform .3s}
+.nav:hover .ring{border-color:#1C1A17}
+.nav.prev:hover .ring{transform:translateX(-3px)}
+.nav.next:hover .ring{transform:translateX(3px)}
+.dot{background:none;border:0}
+.dot i{display:block;width:6px;height:6px;border-radius:999px;background:#BDB8B0;transition:background .2s,transform .2s}
+.dot.on i{background:#1C1A17;transform:scale(1.35)}
+.dot:hover i{background:#6B655E}
 .step{background:none;border:0;color:#1C1A17}
 .step:hover{color:#6A3820}
 .size{background:transparent;border:0;color:#1C1A17;-moz-appearance:textfield;appearance:textfield}
@@ -44,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6A3820;outline-offse
 .views{display:flex}
 .hdr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:28px 40px}
 .bar{padding:0 40px 28px}
-@media (max-width:760px){.stage{bottom:340px}.views{display:none}.hdr{grid-template-columns:auto auto;justify-content:space-between;padding:20px}.hdr h1{font-size:15px}.bar{padding:0 20px 24px}}
+@media (max-width:760px){.stage{bottom:250px}.navlbl{display:none}.views{display:none}.hdr{grid-template-columns:auto auto;justify-content:space-between;padding:20px}.hdr h1{font-size:15px}.bar{padding:0 20px 24px}}
 </style>
 </helmet>
 <div style="position: relative; height: 100vh; min-height: 640px; overflow: hidden; background: #EEEDEA; color: #1C1A17; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
@@ -52,8 +56,28 @@ button:focus-visible,input:focus-visible{outline:2px solid #6A3820;outline-offse
 <div class="stage">
 <canvas data-foot3d="1" ref="{{ setCanvas }}" role="img" aria-label="{{ canvasLabel }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab"></canvas>
 <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
-<p role="status" style="position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; font-size: 12px; letter-spacing: 0.06em; color: #6B655E; pointer-events: none">Ajustement de la forme…</p>
+<p role="status" style="position: absolute; left: 0; right: 0; top: 84px; margin: 0; text-align: center; font-size: 12px; letter-spacing: 0.06em; color: #6B655E; pointer-events: none">Ajustement de la forme…</p>
 </sc-if>
+<sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ true }}">
+<button class="nav prev" onClick="{{ goPrev }}" aria-label="{{ prevAria }}" style="position: absolute; left: 32px; top: 50%; margin-top: -40px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer">
+<span class="ring" style="width: 52px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span>
+<span class="navlbl" style="font-size: 12px; letter-spacing: 0.06em; color: #6B655E">{{ prevName }}</span>
+</button>
+</sc-if>
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+<button class="nav next" onClick="{{ goNext }}" aria-label="{{ nextAria }}" style="position: absolute; right: 32px; top: 50%; margin-top: -40px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer">
+<span class="ring" style="width: 52px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+<span class="navlbl" style="font-size: 12px; letter-spacing: 0.06em; color: #6B655E">{{ nextName }}</span>
+</button>
+</sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: -24px; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none">
+<p aria-live="polite" style="margin: 0; font-family: 'Bodoni Moda', serif; font-style: italic; font-size: 30px; line-height: 1.2">{{ footName }}</p>
+<div role="group" aria-label="Type de pied" style="display: flex; pointer-events: auto">
+<button class="{{ dotEgyptien }}" aria-pressed="{{ isEgyptien }}" aria-label="Pied égyptien" onClick="{{ pickEgyptien }}" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><i></i></button>
+<button class="{{ dotGrec }}" aria-pressed="{{ isGrec }}" aria-label="Pied grec" onClick="{{ pickGrec }}" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><i></i></button>
+<button class="{{ dotCarre }}" aria-pressed="{{ isCarre }}" aria-label="Pied carré" onClick="{{ pickCarre }}" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><i></i></button>
+</div>
+</div>
 <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
 <p style="position: absolute; top: 45%; left: 0; right: 0; margin: 0 auto; max-width: 340px; text-align: center; font-size: 14px; color: #4A453F">La vue 3D n’a pas pu démarrer dans ce navigateur.</p>
 </sc-if>
@@ -69,22 +93,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6A3820;outline-offse
 </div>
 </header>
 
-<div class="bar" style="position: absolute; left: 0; right: 0; bottom: 36px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 56px; row-gap: 20px">
-
-<div role="group" aria-label="Type de pied" style="display: flex; align-items: flex-end; gap: 28px">
-<button class="{{ clsEgyptien }}" aria-pressed="{{ isEgyptien }}" onClick="{{ pickEgyptien }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
-<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="4" width="16" height="46" rx="8"></rect><rect x="25" y="10" width="11" height="40" rx="5.5"></rect><rect x="39" y="16" width="10" height="34" rx="5"></rect><rect x="52" y="22" width="9.5" height="28" rx="4.75"></rect><rect x="64.5" y="28" width="9" height="22" rx="4.5"></rect></svg>
-Égyptien
-</button>
-<button class="{{ clsGrec }}" aria-pressed="{{ isGrec }}" onClick="{{ pickGrec }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
-<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="10" width="16" height="40" rx="8"></rect><rect x="25" y="4" width="11" height="46" rx="5.5"></rect><rect x="39" y="11" width="10" height="39" rx="5"></rect><rect x="52" y="18" width="9.5" height="32" rx="4.75"></rect><rect x="64.5" y="26" width="9" height="24" rx="4.5"></rect></svg>
-Grec
-</button>
-<button class="{{ clsCarre }}" aria-pressed="{{ isCarre }}" onClick="{{ pickCarre }}" style="padding: 0 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer">
-<svg class="ico" width="40" height="32" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M4 44 C 20 38, 56 38, 76 46 L 76 62 C 56 64, 20 64, 4 62 Z"></path><rect x="6" y="5" width="16" height="45" rx="8"></rect><rect x="25" y="5" width="11" height="45" rx="5.5"></rect><rect x="39" y="6" width="10" height="44" rx="5"></rect><rect x="52" y="15" width="9.5" height="35" rx="4.75"></rect><rect x="64.5" y="24" width="9" height="26" rx="4.5"></rect></svg>
-Carré
-</button>
-</div>
+<div class="bar" style="position: absolute; left: 0; right: 0; bottom: 36px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 48px; row-gap: 16px">
 
 <div style="display: flex; align-items: center; gap: 12px">
 <label for="pointure" style="font-size: 13px; color: #5F5A53">Pointure</label>
@@ -170,6 +179,7 @@ class Component extends DCLogic {
     try {
       this.viewer = window.createFootViewer(c, window.THREE, window.FOOTGEO, {
         quality: window.innerWidth < 700 ? 1.25 : 1,
+        onPick: (t) => { if (this._alive) this.setState({ foot: t }); },
         onLoading: (b) => {
           if (this._alive && this.st('loading', true) !== b) this.setState({ loading: b });
         }
@@ -187,10 +197,11 @@ class Component extends DCLogic {
     if (!v) return;
     var a = this._applied;
     var g = this.st('gender', 'femme');
-    var f = this.st('foot', 'egyptien');
+    var f = this.st('foot', 'grec');
     var s = this.curSize();
     var leather = this.props.leather ?? '#6A3820';
-    if (a.g !== g || a.f !== f) { a.g = g; a.f = f; v.setModel(f, g); }
+    if (a.g !== g) { a.g = g; v.setGender(g); }
+    if (a.f !== f) { var first = a.f === undefined; a.f = f; v.setFoot(f); if (first) v.jump(); }
     if (a.s !== s) { a.s = s; v.setScale(this.footLenMm(s) / this.footLenMm(40)); }
     if (a.l !== leather) { a.l = leather; v.setLeather(leather); }
   }
@@ -200,6 +211,7 @@ class Component extends DCLogic {
     this.setState({ size: n, sizeText: String(n) });
   }
   renderVals() {
+    this.order = ['egyptien', 'grec', 'carre'];
     if (!this._h) {
       this._h = {
         setCanvas: (el) => {
@@ -213,6 +225,8 @@ class Component extends DCLogic {
           var n = cur >= r[0] && cur <= r[1] ? cur : (g === 'homme' ? 42 : 38);
           this.setState({ gender: g, size: n, sizeText: String(n) });
         },
+        goPrev: () => { var i = this.order.indexOf(this.st('foot', 'grec')); if (i > 0) this.setState({ foot: this.order[i - 1] }); },
+        goNext: () => { var i = this.order.indexOf(this.st('foot', 'grec')); if (i < 2) this.setState({ foot: this.order[i + 1] }); },
         pickEgyptien: () => this.setState({ foot: 'egyptien' }),
         pickGrec: () => this.setState({ foot: 'grec' }),
         pickCarre: () => this.setState({ foot: 'carre' }),
@@ -234,10 +248,14 @@ class Component extends DCLogic {
     }
     var h = this._h;
     var g = this.st('gender', 'femme');
-    var f = this.st('foot', 'egyptien');
+    var f = this.st('foot', 'grec');
     var size = this.curSize();
     var r = this.range(g);
     var names = { egyptien: 'égyptien', grec: 'grec', carre: 'carré' };
+    var titles = { egyptien: 'Égyptien', grec: 'Grec', carre: 'Carré' };
+    var idx = this.order.indexOf(f);
+    var prev = idx > 0 ? this.order[idx - 1] : null;
+    var next = idx < 2 ? this.order[idx + 1] : null;
     var open = this.st('drawer', false);
     return {
       setCanvas: h.setCanvas,
@@ -246,9 +264,18 @@ class Component extends DCLogic {
       canvasLabel: 'Vue 3D du mocassin ouvert sur un pied ' + names[f] + ', pointure ' + size + '. Faites glisser pour faire pivoter.',
       genderPhrase: g === 'homme' ? 'un homme' : 'une femme',
       toggleGender: h.toggleGender,
-      clsEgyptien: f === 'egyptien' ? 'foot on' : 'foot',
-      clsGrec: f === 'grec' ? 'foot on' : 'foot',
-      clsCarre: f === 'carre' ? 'foot on' : 'foot',
+      footName: titles[f],
+      hasPrev: !!prev,
+      hasNext: !!next,
+      prevName: prev ? titles[prev] : '',
+      nextName: next ? titles[next] : '',
+      prevAria: prev ? 'Voir le pied ' + names[prev] : '',
+      nextAria: next ? 'Voir le pied ' + names[next] : '',
+      goPrev: h.goPrev,
+      goNext: h.goNext,
+      dotEgyptien: f === 'egyptien' ? 'dot on' : 'dot',
+      dotGrec: f === 'grec' ? 'dot on' : 'dot',
+      dotCarre: f === 'carre' ? 'dot on' : 'dot',
       isEgyptien: f === 'egyptien',
       isGrec: f === 'grec',
       isCarre: f === 'carre',

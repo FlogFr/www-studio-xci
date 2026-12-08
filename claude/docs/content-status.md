@@ -13,7 +13,7 @@
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
 | `/motion/` | live, empty gallery | every render (thumbnail 16:9, video link, software, year) |
 | `/web/` | live, six references with home-page captures, then the Mocassin ouvert showcase | year and stack of each site (only studio-xci.fr and the showcase have one), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
-| `/web/mocassin-ouvert/` | live showcase: the design export's 3D product page (gender, three foot shapes, size, views, order button in demo mode) | the price (the mockup's `[PRIX] €`), the friend's brand name if it should replace « Mocassin ouvert » |
+| `/web/mocassin-ouvert/` | live showcase: the design export's 3D product page (gender, carousel of the three foot shapes with the neighbours as sketches, size, views, order button in demo mode) | the price (the mockup's `[PRIX] €`), the friend's brand name if it should replace « Mocassin ouvert » |
 | `/others/` | live | — |
 | `/others/shaper/` | live | materials actually used, process details, photos |
 

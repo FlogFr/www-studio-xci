@@ -1,4 +1,4 @@
-/* Mocassin ouvert — 3D foot viewer (procedural SDF geometry + three.js r149) */
+/* Mocassin ouvert — 3D foot carousel (procedural SDF geometry + three.js r149) */
 // Procedural foot + open moccasin, built from signed distance fields and meshed with surface nets.
 // Pure JS: no dependency. Right foot, x = heel→toes (length 1), y = up, z = lateral (+) / medial (−).
 function footGeoFactory() {
@@ -294,10 +294,14 @@ function footGeoFactory() {
 }
 var FOOTGEO = footGeoFactory();
 
-// three.js viewer around FOOTGEO. Orbit camera: free yaw, elevation clamped above the ground.
+// three.js carousel viewer around FOOTGEO.
+// Three feet (égyptien, grec, carré) sit side by side; the selected one is full colour in the centre,
+// its neighbours are translucent "sketch" ghosts peeking in from the edges. Dragging turns every foot
+// around its own vertical axis; the camera only tilts, and never goes below the ground.
 function createFootViewer(canvas, THREE, GEO, opts) {
   opts = opts || {};
   if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+  var TYPES = ['egyptien', 'grec', 'carre'];
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opts.preserve });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -308,7 +312,6 @@ function createFootViewer(canvas, THREE, GEO, opts) {
   renderer.setClearColor(0x000000, 0);
 
   var scene = new THREE.Scene();
-  // studio environment for soft reflections
   var pmrem = new THREE.PMREMGenerator(renderer);
   var env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9a9a98, side: THREE.BackSide })));
@@ -324,18 +327,17 @@ function createFootViewer(canvas, THREE, GEO, opts) {
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d6d2, 0.35));
   var key = new THREE.DirectionalLight(0xfff6ec, 1.35);
-  key.position.set(1.2, 3.2, 1.6);
+  key.position.set(0.9, 3.2, 1.9);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   var sc = key.shadow.camera; sc.left = -1; sc.right = 1; sc.top = 1; sc.bottom = -1; sc.near = 0.5; sc.far = 8;
-  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01; key.shadow.radius = 4;
-  scene.add(key);
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+  scene.add(key); scene.add(key.target);
   var rim = new THREE.DirectionalLight(0xe9eef6, 0.5);
   rim.position.set(-2, 1.4, -1.8);
   scene.add(rim);
 
-  // ground: soft cast shadow + contact blob
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.14 }));
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), new THREE.ShadowMaterial({ opacity: 0.14 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   scene.add(ground);
   var bc = document.createElement('canvas'); bc.width = bc.height = 256;
@@ -344,17 +346,11 @@ function createFootViewer(canvas, THREE, GEO, opts) {
   grd.addColorStop(0, 'rgba(40,34,28,0.55)'); grd.addColorStop(0.55, 'rgba(40,34,28,0.18)'); grd.addColorStop(1, 'rgba(40,34,28,0)');
   g2.fillStyle = grd; g2.fillRect(0, 0, 256, 256);
   var blobTex = new THREE.CanvasTexture(bc); blobTex.encoding = THREE.sRGBEncoding;
-  var blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
-  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.001; blob.scale.set(1.28, 0.5, 1);
-  scene.add(blob);
 
-  var skinMat = new THREE.MeshPhysicalMaterial({ color: 0xd6bba3, roughness: 0.6, metalness: 0, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xfff1e6), envMapIntensity: 0.7 });
-  var leatherMat = new THREE.MeshPhysicalMaterial({ color: 0x6a3820, roughness: 0.44, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.9 });
-  var pipeMat = new THREE.MeshPhysicalMaterial({ color: 0x6e3b1f, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 });
-  var soleMat = new THREE.MeshStandardMaterial({ color: 0x1e1712, roughness: 0.6, envMapIntensity: 0.6 });
-
-  var root = new THREE.Group(); scene.add(root);
-  var model = new THREE.Group(); model.position.set(-0.47, 0.032, 0); root.add(model);
+  var BASE = { skin: new THREE.Color(0xd6bba3), leather: new THREE.Color(0x6a3820), pipe: new THREE.Color(0x52301c), sole: new THREE.Color(0x1e1712) };
+  var GHOST = new THREE.Color(0xcdc8c1);
+  var GHOST_A = opts.ghostOpacity || 0.42;
+  var depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, opacity: 0 });
 
   function geo(m) {
     var g = new THREE.BufferGeometry();
@@ -364,78 +360,116 @@ function createFootViewer(canvas, THREE, GEO, opts) {
     g.computeBoundingSphere();
     return g;
   }
-  var cache = {};
-  var meshes = [];
-  var wanted = null, shown = null, pending = {};
-  // geometry is built in a worker when the page allows one, else on the main thread
+
+  // one slot per foot type
+  var slots = TYPES.map(function (t, i) {
+    var outer = new THREE.Group();
+    var yaw = new THREE.Group(); outer.add(yaw);
+    var model = new THREE.Group(); model.position.set(-0.47, 0.032, 0); yaw.add(model);
+    scene.add(outer);
+    var blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2; blob.position.set(0.02, 0.001, 0); blob.scale.set(1.2, 0.46, 1);
+    yaw.add(blob);
+    var mats = {
+      skin: new THREE.MeshPhysicalMaterial({ roughness: 0.6, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xfff1e6), envMapIntensity: 0.7, transparent: true }),
+      leather: new THREE.MeshPhysicalMaterial({ roughness: 0.44, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.9, transparent: true }),
+      pipe: new THREE.MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5, transparent: true }),
+      sole: new THREE.MeshStandardMaterial({ roughness: 0.6, envMapIntensity: 0.6, transparent: true })
+    };
+    return { type: t, i: i, outer: outer, yaw: yaw, model: model, blob: blob, mats: mats, meshes: [], key: null, alpha: -1 };
+  });
+
+  var cache = {}, pending = {};
+  var gender = 'femme', sel = 1, pos = 1, posV = 0;
   var worker = null;
   try {
     if (typeof Worker !== 'undefined' && typeof footGeoFactory === 'function') {
       var src = 'var G=(' + footGeoFactory.toString() + ')();onmessage=function(e){var d=e.data;var r=G.build(d.type,d.gender,d.q);' +
         'var pip=new Float32Array(r.piping);postMessage({key:d.key,data:{foot:r.foot,upper:r.upper,sole:r.sole,piping:pip}},' +
         '[r.foot.pos.buffer,r.foot.nrm.buffer,r.foot.idx.buffer,r.upper.pos.buffer,r.upper.nrm.buffer,r.upper.idx.buffer,r.sole.pos.buffer,r.sole.nrm.buffer,r.sole.idx.buffer,pip.buffer]);};';
-      var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-      worker = new Worker(url);
-      worker.onmessage = function (e) { delete pending[e.data.key]; cache[e.data.key] = e.data.data; if (wanted === e.data.key) apply(); prefetchNext(); };
-      worker.onerror = function () { worker = null; pending = {}; if (wanted && !cache[wanted]) buildLocal(wanted); };
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      worker.onmessage = function (e) { delete pending[e.data.key]; cache[e.data.key] = e.data.data; refresh(); pump(); };
+      worker.onerror = function () { worker = null; pending = {}; pump(); };
     }
   } catch (err) { worker = null; }
-  function parse(k) { var p = k.split('|'); return { type: p[0], gender: p[1] }; }
-  function buildLocal(k) {
-    setTimeout(function () {
-      if (cache[k]) { if (wanted === k) apply(); return; }
-      var p = parse(k);
-      cache[k] = GEO.build(p.type, p.gender, opts.quality || 1);
-      if (wanted === k) apply();
-    }, 30);
+
+  function keyOf(t, g) { return t + '|' + g; }
+  function wantedKeys() {
+    var c = TYPES[sel], ks = [keyOf(c, gender)];
+    if (sel > 0) ks.push(keyOf(TYPES[sel - 1], gender));
+    if (sel < 2) ks.push(keyOf(TYPES[sel + 1], gender));
+    TYPES.forEach(function (t) { ks.push(keyOf(t, gender)); });
+    TYPES.forEach(function (t) { ks.push(keyOf(t, gender === 'femme' ? 'homme' : 'femme')); });
+    return ks;
   }
-  function request(k) {
-    if (cache[k] || pending[k]) return;
-    if (worker) { pending[k] = true; var p = parse(k); worker.postMessage({ key: k, type: p.type, gender: p.gender, q: opts.quality || 1 }); }
-    else buildLocal(k);
+  var localBusy = false;
+  function pump() {
+    var ks = wantedKeys();
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      if (cache[k] || pending[k]) { if (pending[k] && worker) return; continue; }
+      var p = k.split('|');
+      if (worker) {
+        pending[k] = true;
+        worker.postMessage({ key: k, type: p[0], gender: p[1], q: opts.quality || 1 });
+        return;
+      }
+      if (i > 2 || localBusy) return; // without a worker, only build what is on screen
+      localBusy = true;
+      setTimeout(function () {
+        cache[k] = GEO.build(p[0], p[1], opts.quality || 1);
+        localBusy = false; refresh(); pump();
+      }, 40);
+      return;
+    }
   }
-  var prefetchList = [];
-  function prefetchNext() {
-    if (!worker) return;
-    for (var i = 0; i < prefetchList.length; i++) { var k = prefetchList[i]; if (!cache[k] && !pending[k]) { request(k); return; } }
-  }
-  function apply() {
-    var data = cache[wanted];
-    if (!data || shown === wanted) { if (opts.onLoading) opts.onLoading(!data); return; }
-    shown = wanted;
-    meshes.forEach(function (m) { model.remove(m); m.geometry.dispose(); });
-    meshes = [];
-    function add(g, mat) { var m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; model.add(m); meshes.push(m); }
-    add(geo(data.foot), skinMat);
-    add(geo(data.upper), leatherMat);
-    add(geo(data.sole), soleMat);
+  function fill(slot) {
+    var k = keyOf(slot.type, gender);
+    if (slot.key === k) return;
+    var data = cache[k];
+    slot.meshes.forEach(function (m) { slot.model.remove(m); if (!m.userData.shared) m.geometry.dispose(); });
+    slot.meshes = [];
+    slot.key = null;
+    if (!data) return;
+    slot.key = k;
+    function add(g, mat) {
+      var d = new THREE.Mesh(g, depthMat); d.renderOrder = 1; d.userData.shared = true; slot.model.add(d); slot.meshes.push(d);
+      var m = new THREE.Mesh(g, mat); m.renderOrder = 2; m.receiveShadow = true; slot.model.add(m); slot.meshes.push(m);
+    }
+    add(geo(data.foot), slot.mats.skin);
+    add(geo(data.upper), slot.mats.leather);
+    add(geo(data.sole), slot.mats.sole);
     var pts = [];
     for (var i = 0; i < data.piping.length; i += 3) pts.push(new THREE.Vector3(data.piping[i], data.piping[i + 1], data.piping[i + 2]));
-    var curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    add(new THREE.TubeGeometry(curve, 160, 0.0062, 10, false), pipeMat);
-    pop = 0;
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 160, 0.0062, 10, false), slot.mats.pipe);
     dirty = true;
-    if (opts.onLoading) opts.onLoading(false);
   }
-  function setModel(type, gender) {
-    wanted = type + '|' + gender;
-    if (cache[wanted]) { apply(); }
-    else { if (opts.onLoading) opts.onLoading(true); request(wanted); }
-    prefetchList = ['egyptien', 'grec', 'carre'].map(function (t) { return t + '|' + gender; })
-      .concat(['egyptien', 'grec', 'carre'].map(function (t) { return t + '|' + (gender === 'femme' ? 'homme' : 'femme'); }));
-    if (cache[wanted]) prefetchNext();
+  function refresh() {
+    slots.forEach(fill);
+    if (opts.onLoading) opts.onLoading(!cache[keyOf(TYPES[sel], gender)]);
+    dirty = true;
   }
-  function setLeather(hex) { leatherMat.color.set(hex); var c = new THREE.Color(hex); c.multiplyScalar(0.78); pipeMat.color.copy(c); dirty = true; }
+
+  function setLeather(hex) {
+    BASE.leather.set(hex);
+    BASE.pipe.copy(BASE.leather).multiplyScalar(0.78);
+    dirty = true;
+  }
+  var scaleNow = 1, targetScale = 1;
   function setScale(s) { targetScale = s; }
+  function setGender(g) { if (g !== gender) { gender = g; refresh(); pump(); } }
+  function setFoot(t) {
+    var i = TYPES.indexOf(t); if (i < 0) return;
+    sel = i; refresh(); pump(); lastInteract = performance.now(); dirty = true;
+  }
 
   var camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
   var target = new THREE.Vector3(0, 0.2, 0);
   var MIN_EL = 0.07, MAX_EL = 1.38;
-  var az = -0.62, el = 0.5, vAz = 0, vEl = 0;
-  var goal = null;
-  var scaleNow = 1, targetScale = 1, pop = 1;
-  var dragging = false, lastX = 0, lastY = 0, lastInteract = performance.now(), dirty = true;
-  var width = 1, height = 1;
+  var az = -0.62, el = 0.5, vAz = 0, vEl = 0, goal = null;
+  var dragging = false, downX = 0, downY = 0, downT = 0, moved = 0, lastX = 0, lastY = 0, lastInteract = performance.now(), dirty = true;
+  var width = 1, height = 1, spacing = 1.2;
+  var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
   function resize() {
     var r = canvas.getBoundingClientRect();
@@ -449,26 +483,47 @@ function createFootViewer(canvas, THREE, GEO, opts) {
     var vHalf = THREE.MathUtils.degToRad(camera.fov / 2);
     var hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
     var fr = opts.frame || 1.12, se = Math.sin(el), needV = (0.44 + 0.22 * se * se) * fr, needH = 0.62 * fr;
-    return Math.max(needV / Math.tan(vHalf), needH / Math.tan(hHalf));
+    var r = Math.max(needV / Math.tan(vHalf), needH / Math.tan(hHalf));
+    // neighbours sit where the edge of the frame is, so they peek in from the sides
+    var halfW = r * Math.tan(hHalf);
+    spacing = Math.max(1.12, halfW * 0.98);
+    return r;
   }
   function wrap(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
   function onDown(e) {
-    dragging = true; goal = null; lastX = e.clientX; lastY = e.clientY; vAz = vEl = 0;
+    dragging = true; goal = null; lastX = downX = e.clientX; lastY = downY = e.clientY; downT = performance.now(); moved = 0; vAz = vEl = 0;
     lastInteract = performance.now();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    if (opts.onInteract) opts.onInteract();
   }
   function onMove(e) {
     if (!dragging) return;
     var dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
     var k = 5.2 / Math.max(width, 400);
-    vAz = -dx * k; vEl = dy * k;
+    vAz = dx * k; vEl = dy * k;
     az += vAz; el = Math.min(MAX_EL, Math.max(MIN_EL, el + vEl));
     lastInteract = performance.now(); dirty = true;
   }
-  function onUp(e) { dragging = false; try { canvas.releasePointerCapture(e.pointerId); } catch (err) {} }
+  function onUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (moved < 6 && performance.now() - downT < 500 && opts.onPick) {
+      var r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      var objs = [];
+      slots.forEach(function (s) { if (s.i !== sel && s.outer.visible) s.meshes.forEach(function (m) { if (m.material !== depthMat) objs.push(m); }); });
+      var hit = raycaster.intersectObjects(objs, false)[0];
+      if (hit) {
+        var o = hit.object; while (o && !slots.some(function (s) { return s.outer === o; })) o = o.parent;
+        var s2 = slots.filter(function (s) { return s.outer === o; })[0];
+        if (s2) opts.onPick(s2.type);
+      }
+    }
+  }
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
@@ -476,6 +531,20 @@ function createFootViewer(canvas, THREE, GEO, opts) {
 
   var ro = new ResizeObserver(resize); ro.observe(canvas);
   resize();
+
+  function sstep(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+  var tmpC = new THREE.Color();
+  var COLS = null;
+  function paint(slot, a, vis) {
+    COLS = COLS || { skin: BASE.skin, leather: BASE.leather, pipe: BASE.pipe, sole: BASE.sole };
+    var op = (GHOST_A + (1 - GHOST_A) * a * a) * vis;
+    for (var k in slot.mats) {
+      var m = slot.mats[k];
+      m.color.copy(COLS[k]).lerp(GHOST, Math.min(1, (1 - a) * 1.1));
+      m.opacity = op;
+      m.envMapIntensity = (k === 'sole' ? 0.6 : 0.8) * (0.35 + 0.65 * a);
+    }
+  }
 
   var raf = 0, prevT = performance.now();
   function tick(t) {
@@ -491,41 +560,61 @@ function createFootViewer(canvas, THREE, GEO, opts) {
         az += vAz; el = Math.min(MAX_EL, Math.max(MIN_EL, el + vEl));
         var damp = Math.pow(0.0025, dt); vAz *= damp; vEl *= damp; dirty = true;
       } else if (!opts.noAuto && t - lastInteract > 5000) {
-        az += dt * 0.12; dirty = true;
+        az -= dt * 0.12; dirty = true;
       }
     }
+    // carousel position: critically damped spring toward the selected slot
+    if (Math.abs(sel - pos) > 1e-4 || Math.abs(posV) > 1e-4) {
+      var w = 9, acc = w * w * (sel - pos) - 2 * w * posV;
+      posV += acc * dt; pos += posV * dt;
+      if (Math.abs(sel - pos) < 1e-4 && Math.abs(posV) < 1e-3) { pos = sel; posV = 0; }
+      dirty = true;
+    }
     if (Math.abs(targetScale - scaleNow) > 1e-4) { scaleNow += (targetScale - scaleNow) * Math.min(1, dt * 8); dirty = true; }
-    if (pop < 1) { pop = Math.min(1, pop + dt * 3.2); dirty = true; }
     if (!dirty) return;
     dirty = false;
-    var e3 = 1 - Math.pow(1 - pop, 3);
-    root.scale.setScalar(scaleNow * (0.97 + 0.03 * e3));
-    model.position.y = 0.032 + (1 - e3) * 0.025;
     var r = frameDistance();
+    slots.forEach(function (s) {
+      var d = Math.abs(s.i - pos);
+      var alpha = d <= 1 ? 1 - sstep(d) : 0;
+      var vis = d <= 1 ? 1 : 1 - sstep(d - 1);
+      var sz = scaleNow * (1 - 0.16 * sstep(Math.min(d, 1)));
+      s.outer.position.set((s.i - pos) * spacing, 0, -0.25 * sstep(Math.min(d, 1)));
+      s.outer.scale.setScalar(sz);
+      s.yaw.rotation.y = az - Math.PI / 2;
+      s.outer.visible = vis > 0.01 && s.meshes.length > 0;
+      paint(s, alpha, vis);
+      var cast = alpha > 0.5;
+      s.meshes.forEach(function (m) { if (m.material !== depthMat) m.castShadow = cast; });
+      s.blob.material.opacity = 0.75 * alpha * alpha;
+      s.blob.visible = alpha > 0.01;
+    });
     var tg = target.clone();
-    camera.position.set(tg.x + r * Math.cos(el) * Math.cos(az), tg.y + r * Math.sin(el), tg.z + r * Math.cos(el) * Math.sin(az));
+    camera.position.set(tg.x, tg.y + r * Math.sin(el), tg.z + r * Math.cos(el));
     camera.lookAt(tg);
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(tick);
 
   return {
-    setModel: setModel,
+    setFoot: setFoot,
+    setGender: setGender,
+    setModel: function (t, g) { gender = g; setFoot(t); },
     setLeather: setLeather,
     setScale: setScale,
     view: function (name) {
-      var v = { trois: { az: -0.62, el: 0.5 }, profil: { az: Math.PI / 2, el: 0.1 }, dessus: { az: Math.PI, el: 1.36 }, face: { az: 0, el: 0.32 } }[name];
+      var v = { trois: { az: -0.62, el: 0.5 }, profil: { az: Math.PI / 2, el: 0.1 }, dessus: { az: Math.PI, el: 1.36 } }[name];
       if (v) { goal = { az: v.az, el: v.el }; vAz = vEl = 0; lastInteract = performance.now(); }
     },
     turn: function (d) { goal = { az: wrap(az + d), el: el }; az = wrap(az); vAz = vEl = 0; lastInteract = performance.now(); },
-    nudge: function (dAz, dEl) { goal = null; az += dAz; el = Math.min(MAX_EL, Math.max(MIN_EL, el + dEl)); lastInteract = performance.now(); dirty = true; },
     setAngles: function (a, e) { az = a; el = e; goal = null; dirty = true; },
+    jump: function () { pos = sel; posV = 0; dirty = true; },
     render: function () { dirty = true; tick(performance.now()); },
     dispose: function () {
       cancelAnimationFrame(raf); ro.disconnect();
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp);
-      meshes.forEach(function (m) { m.geometry.dispose(); });
+      slots.forEach(function (s) { s.meshes.forEach(function (m) { if (!m.userData.shared) m.geometry.dispose(); }); });
       if (worker) { try { worker.terminate(); } catch (err) {} }
       renderer.dispose();
     }

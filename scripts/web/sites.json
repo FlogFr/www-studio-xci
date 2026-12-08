@@ -12,7 +12,7 @@
   {
     "slug": "mocassin-ouvert",
     "url": "https://studio-xci.fr/web/mocassin-ouvert/",
-    "waitFor": "html[data-mo3d=ready]",
+    "waitFor": "html[data-mo3d-sketches=ready]",
     "wait": 1200
   }
 ]

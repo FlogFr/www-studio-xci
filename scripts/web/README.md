@@ -30,6 +30,7 @@ reported as `FAIL` and its image is left as it was.
   background is a YouTube video; when youtube.com is not reachable from the
   capture machine, the capture shows the still photo behind it.
 - mocassin-ouvert (a showcase hosted on studio-xci.fr): `waitFor` the page's
-  `data-mo3d="ready"` flag (first 3D frame), then 1.2 s for the still image to
-  fade out; the slow turn only starts 5 s after the first frame. Capture it
+  `data-mo3d-sketches="ready"` flag (the chosen foot and both sketches beside
+  it are in), then 1.2 s for the still image to fade out; the slow turn only
+  starts 5 s after the first frame. Capture it
   from the local build (`STUDIO_ORIGIN`) until it is deployed.

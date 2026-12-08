@@ -92,9 +92,10 @@
   stack: [three.js, WebGL]
   text: >-
     Le concept d'une page produit pour une amie : un mocassin ouvert en 3D à
-    tourner à la souris ou au doigt, la forme du pied et la pointure.
+    tourner à la souris ou au doigt, trois formes de pied à parcourir de
+    gauche à droite, la pointure.
   image: /assets/img/web/mocassin-ouvert.webp
   alt: >-
-    La vitrine Mocassin ouvert : le mocassin en cuir brun sur un pied, vu de
-    trois quarts, au-dessus du choix de la forme du pied, de la pointure et du
-    bouton de précommande.
+    La vitrine Mocassin ouvert : le mocassin en cuir brun sur un pied grec, vu
+    de trois quarts, entre les pieds égyptien et carré esquissés en blanc sur
+    les bords, au-dessus de la pointure et du bouton de précommande.

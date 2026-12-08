@@ -1,6 +1,7 @@
 /* Mocassin ouvert — IV Web showcase (/web/mocassin-ouvert/).
    The design export's own identity (design/mocassin-ouvert/Main.dc.html), scoped
-   to .mo: warm grey stage, Bodoni Moda + Inter, ink buttons. Only this page
+   to .mo: warm grey stage, Bodoni Moda + Inter, ink buttons, the three feet as a
+   carousel (arrows at the sides, name and dots under the stage). Only this page
    loads it; the site header above comes from main.css. */
 
 .mo {
@@ -11,6 +12,7 @@
   --mo-muted: #5f5a53;
   --mo-faint: #6b655e;
   --mo-icon: #b1aba3;
+  --mo-dot: #bdb8b0;
   --mo-line: #c9c5be;
   --mo-line-2: #dedad3;
   --mo-leather: #6a3820;
@@ -43,7 +45,7 @@
 .mo-canvas { display: block; touch-action: none; cursor: grab; }
 .mo-canvas:focus-visible { outline-offset: -4px; }
 .mo-status {
-  position: absolute; left: 20px; right: 20px; bottom: 12px; margin: 0;
+  position: absolute; left: 20px; right: 20px; top: 84px; z-index: 1; margin: 0;
   text-align: center; font-size: 12px; letter-spacing: .06em; color: var(--mo-faint); pointer-events: none;
 }
 .mo-status.is-note { font-size: 13px; letter-spacing: .02em; color: var(--mo-ink-2); }
@@ -65,21 +67,40 @@
 .mo-views button { padding: 12px 0; background: none; border: 0; color: var(--mo-muted); }
 .mo-views button:hover { color: var(--mo-ink); }
 
-/* ---- Bottom bar: foot shape · size · order ---- */
-.mo-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 56px;
-  padding: 34px 40px 28px;
+/* ---- Carousel: arrows at the sides, then the name and the dots ---- */
+.mo-nav {
+  position: absolute; top: 50%; z-index: 1; margin-top: -40px; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: none; border: 0; color: var(--mo-ink);
 }
-.mo-feet { display: flex; align-items: flex-end; gap: 28px; }
-.mo-foot {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 0 8px;
-  background: none; border: 0; border-bottom: 1px solid transparent; font-size: 13px; color: var(--mo-muted);
+.mo-nav[hidden] { display: none; }
+.mo-prev { left: 32px; }
+.mo-next { right: 32px; }
+.mo-ring {
+  display: flex; width: 52px; height: 52px; align-items: center; justify-content: center;
+  border: 1px solid var(--mo-line); border-radius: 999px; transition: border-color .2s, transform .3s;
 }
-.mo-foot svg { width: 40px; height: 32px; color: var(--mo-icon); transition: color .2s; }
-.mo-foot:hover { color: var(--mo-ink); }
-.mo-foot[aria-pressed="true"] { color: var(--mo-ink); border-bottom-color: var(--mo-ink); }
-.mo-foot[aria-pressed="true"] svg { color: var(--mo-ink); }
+.mo-nav:hover .mo-ring { border-color: var(--mo-ink); }
+.mo-prev:hover .mo-ring { transform: translateX(-3px); }
+.mo-next:hover .mo-ring { transform: translateX(3px); }
+.mo-nav-label { font-size: 12px; letter-spacing: .06em; color: var(--mo-faint); }
 
+.mo-pick {
+  position: relative; z-index: 1; margin-top: -46px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+}
+.mo-name { margin: 0; font: italic 400 30px/1.2 var(--mo-serif); }
+.mo-dots { display: flex; pointer-events: auto; }
+.mo-dot { display: flex; width: 32px; height: 32px; padding: 0; align-items: center; justify-content: center; background: none; border: 0; }
+.mo-dot i { display: block; width: 6px; height: 6px; border-radius: 999px; background: var(--mo-dot); transition: background-color .2s, transform .2s; }
+.mo-dot:hover i { background: var(--mo-faint); }
+.mo-dot[aria-pressed="true"] i { background: var(--mo-ink); transform: scale(1.35); }
+
+/* ---- Bottom bar: size · order ---- */
+.mo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 48px;
+  padding: 10px 40px 28px;
+}
 .mo-size { display: flex; align-items: center; gap: 12px; }
 .mo-size label { font-size: 13px; color: var(--mo-muted); }
 .mo-stepper { display: flex; align-items: center; border: 1px solid var(--mo-line); border-radius: 999px; }
@@ -121,10 +142,11 @@
 .mo-shape p { margin: 0; font-size: 13px; color: var(--mo-ink-2); }
 
 /* ---- Without JavaScript: the still image and the shapes, no dead controls ---- */
-.no-js .mo-canvas, .no-js .mo-bar, .no-js .mo-handle { display: none; }
+.no-js .mo-canvas, .no-js .mo-nav, .no-js .mo-pick, .no-js .mo-bar, .no-js .mo-handle { display: none; }
 .no-js .mo-who, .no-js .mo-views { visibility: hidden; } /* keep the brand centred */
 .no-js .mo-drawer { position: static; transform: none; }
 .no-js .mo { padding-bottom: 0; }
+.no-js .mo-status { top: auto; bottom: 16px; } /* under the still image, not over it */
 
 /* ---- Phones ---- */
 @media (max-width: 760px) {
@@ -133,7 +155,13 @@
   .mo-who, .mo-gender { font-size: 19px; }
   .mo-brand { justify-self: end; text-align: right; font-size: 14px; letter-spacing: .14em; }
   .mo-views { display: none; }
-  .mo-bar { gap: 14px 32px; padding: 8px 20px 18px; }
+  .mo-status { top: 64px; }
+  .mo-nav-label { display: none; }
+  .mo-prev { left: 12px; }
+  .mo-next { right: 12px; }
+  .mo-ring { width: 44px; height: 44px; background: rgba(238, 237, 234, .72); }
+  .mo-name { font-size: 26px; }
+  .mo-bar { gap: 14px 32px; padding: 6px 20px 18px; }
   .mo-cta { height: 48px; }
   .mo-shapes { gap: 20px; padding: 24px 20px 32px; }
   .mo-shape svg { width: 56px; height: 45px; }
@@ -143,8 +171,14 @@
 @media (max-height: 520px) and (min-width: 600px) {
   .mo, .mo-stage { min-height: 0; }
   .mo-hdr { padding: 12px 24px; }
-  .mo-bar { gap: 10px 24px; padding: 6px 24px 10px; }
-  .mo-foot { gap: 2px; padding-bottom: 4px; }
-  .mo-foot svg { width: 32px; height: 26px; }
+  .mo-status { top: 52px; }
+  .mo-pick { margin-top: 0; flex-direction: row; justify-content: center; gap: 10px; } /* name and dots on one line, under the stage */
+  .mo-name { font-size: 20px; }
+  .mo-dot { width: 28px; height: 28px; }
+  .mo-bar { gap: 10px 24px; padding: 2px 24px 10px; }
   .mo-cta { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mo-ring, .mo-dot i, .mo-poster, .mo-drawer, .mo-handle svg { transition: none; }
+  .mo-prev:hover .mo-ring, .mo-next:hover .mo-ring { transform: none; }
 }

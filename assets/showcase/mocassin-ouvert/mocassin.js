@@ -1,11 +1,14 @@
 /* Mocassin ouvert — IV Web showcase (/web/mocassin-ouvert/).
-   The configurator of the design export (design/mocassin-ouvert/), without React.
+   The foot carousel of the design export (design/mocassin-ouvert/), without
+   React: the three foot shapes side by side, the chosen one in colour in the
+   middle, its neighbours as translucent sketches at the edges.
    three.js r149 (three.r149.min.js) is loaded from here; the geometry is built
    in a worker made from footGeoFactory below, so it starts while three.js is
    still downloading. Changes from the export's viewer: the shadow map is drawn
-   only when the model changes, the pixel ratio drops when frames are slow,
-   reduced motion is honoured, the arrow keys turn the model, and a still image
-   (the poster) stands in until the first frame or when WebGL is missing. */
+   only when something moved, the pixel ratio drops when frames are slow,
+   reduced motion is honoured, the neighbours peek in on phones too and fade in
+   once built, the keyboard works, and a still image (the poster) stands in
+   until the first frame or when WebGL is missing. */
 (function () {
   'use strict';
 
@@ -323,10 +326,25 @@
     return { build: build, TIPS: TIPS };
   }
 
+
   /* ---------- Geometry: built in a worker, one model at a time ----------
-     need(key, cb) puts a model first in line; prefetch(keys) queues the others
-     for idle time. The worker is made from this file's own functions (no extra
-     request); without one, each model is built on the main thread when asked. */
+     want(sel, gender) sets the order: the chosen foot, its neighbours (on
+     screen as sketches), the third shape, then the other gender. The worker is
+     made from this file's own functions (no extra request); without one, only
+     the models on screen are built, on the main thread. */
+  var TYPES = ['egyptien', 'grec', 'carre'];
+  function keyOf(t, g) { return t + '|' + g; }
+  function wantedKeys(sel, gender) {
+    var other = gender === 'femme' ? 'homme' : 'femme';
+    var keys = [keyOf(TYPES[sel], gender)];
+    if (sel > 0) keys.push(keyOf(TYPES[sel - 1], gender));
+    if (sel < 2) keys.push(keyOf(TYPES[sel + 1], gender));
+    var now = keys.length;
+    TYPES.forEach(function (t) { if (keys.indexOf(keyOf(t, gender)) < 0) keys.push(keyOf(t, gender)); });
+    TYPES.forEach(function (t) { keys.push(keyOf(t, other)); });
+    return { keys: keys, now: now };
+  }
+
   function workerMain(factory) {
     var G = factory();
     self.onmessage = function (e) {
@@ -343,39 +361,33 @@
   }
 
   function createGeoSource(quality, onFail) {
-    var cache = {}, pending = {}, waiters = {}, queue = [];
+    var cache = {}, pending = null, order = { keys: [], now: 0 }, listeners = [];
     var worker = null, local = null;
 
-    function parse(k) { var p = k.split('|'); return { type: p[0], gender: p[1] }; }
-    function busy() { for (var k in pending) return true; return false; }
     function done(k, data) {
-      delete pending[k];
+      pending = null;
       cache[k] = data;
-      var w = waiters[k] || [];
-      delete waiters[k];
-      w.forEach(function (cb) { cb(data); });
-      next();
+      listeners.forEach(function (cb) { cb(k); });
+      pump();
     }
-    function next() {
-      if (busy()) return;
-      while (queue.length) {
-        var k = queue.shift();
-        if (cache[k] || pending[k]) continue;
-        run(k);
+    function pump() {
+      if (pending) return;
+      for (var i = 0; i < order.keys.length; i++) {
+        var k = order.keys[i];
+        if (cache[k]) continue;
+        if (!worker && i >= order.now) return; // main thread: only what is on screen
+        var p = k.split('|');
+        pending = k;
+        if (worker) {
+          worker.postMessage({ key: k, type: p[0], gender: p[1], q: quality });
+          return;
+        }
+        if (!local) local = footGeoFactory();
+        setTimeout(function () {
+          try { done(k, local.build(p[0], p[1], quality)); } catch (e) { pending = null; if (onFail) onFail(); }
+        }, 30);
         return;
       }
-    }
-    function run(k) {
-      var p = parse(k);
-      pending[k] = true;
-      if (worker) {
-        worker.postMessage({ key: k, type: p.type, gender: p.gender, q: quality });
-        return;
-      }
-      if (!local) local = footGeoFactory();
-      setTimeout(function () {
-        try { done(k, local.build(p.type, p.gender, quality)); } catch (e) { if (onFail) onFail(); }
-      }, 30);
     }
 
     try {
@@ -383,12 +395,11 @@
       worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
       worker.onmessage = function (e) { done(e.data.key, e.data.data); };
       worker.onerror = function (e) {
-        // the worker could not start: build what it held on the main thread
+        // the worker could not start: build on the main thread instead
         if (e && e.preventDefault) e.preventDefault();
         worker = null;
-        queue = Object.keys(pending).concat(queue).filter(function (k) { return waiters[k]; });
-        pending = {};
-        next();
+        pending = null;
+        pump();
       };
     } catch (err) {
       worker = null;
@@ -396,21 +407,14 @@
 
     return {
       get: function (k) { return cache[k]; },
-      need: function (k, cb) {
-        if (cache[k]) { cb(cache[k]); return; }
-        (waiters[k] = waiters[k] || []).push(cb);
-        queue.unshift(k);
-        next();
-      },
-      prefetch: function (keys) {
-        if (!worker) return; // on the main thread, build only what is asked for
-        keys.forEach(function (k) { if (!cache[k] && queue.indexOf(k) < 0) queue.push(k); });
-        next();
-      }
+      want: function (sel, gender) { order = wantedKeys(sel, gender); pump(); },
+      onBuilt: function (cb) { listeners.push(cb); }
     };
   }
 
-  /* ---------- three.js viewer: orbit camera, free yaw, elevation above the ground ---------- */
+  /* ---------- three.js carousel ----------
+     The feet sit side by side along x; dragging turns each one around its own
+     vertical axis, the camera only tilts and never goes below the ground. */
   function createFootViewer(canvas, THREE, geo, opts) {
     opts = opts || {};
     function animated() { return opts.animate !== false && !reduce.matches; }
@@ -424,9 +428,7 @@
     renderer.toneMappingExposure = 0.92;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // The light and the model stay put while the camera orbits: the shadow map
-    // is redrawn only when the model, its size or its entrance changes.
-    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.autoUpdate = false; // redrawn only when a foot moved (see tick)
     renderer.setClearColor(0x000000, 0);
 
     var scene = new THREE.Scene();
@@ -453,21 +455,21 @@
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d6d2, 0.35));
     var key = new THREE.DirectionalLight(0xfff6ec, 1.35);
-    key.position.set(1.2, 3.2, 1.6);
+    key.position.set(0.9, 3.2, 1.9);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     var sc = key.shadow.camera;
     sc.left = -1; sc.right = 1; sc.top = 1; sc.bottom = -1; sc.near = 0.5; sc.far = 8;
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.01;
-    key.shadow.radius = 4;
     scene.add(key);
+    scene.add(key.target);
     var rim = new THREE.DirectionalLight(0xe9eef6, 0.5);
     rim.position.set(-2, 1.4, -1.8);
     scene.add(rim);
 
-    // ground: soft cast shadow + contact blob
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.14 }));
+    // ground: soft cast shadow + one contact blob per foot
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), new THREE.ShadowMaterial({ opacity: 0.14 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -482,22 +484,13 @@
     g2.fillRect(0, 0, 256, 256);
     var blobTex = new THREE.CanvasTexture(bc);
     blobTex.encoding = THREE.sRGBEncoding;
-    var blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
-    blob.rotation.x = -Math.PI / 2;
-    blob.position.y = 0.001;
-    blob.scale.set(1.28, 0.5, 1);
-    scene.add(blob);
 
-    var skinMat = new THREE.MeshPhysicalMaterial({ color: 0xd6bba3, roughness: 0.6, metalness: 0, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xfff1e6), envMapIntensity: 0.7 });
-    var leatherMat = new THREE.MeshPhysicalMaterial({ color: 0x6a3820, roughness: 0.44, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.9 });
-    var pipeMat = new THREE.MeshPhysicalMaterial({ color: 0x6e3b1f, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 });
-    var soleMat = new THREE.MeshStandardMaterial({ color: 0x1e1712, roughness: 0.6, envMapIntensity: 0.6 });
-
-    var root = new THREE.Group();
-    scene.add(root);
-    var model = new THREE.Group();
-    model.position.set(-0.47, 0.032, 0);
-    root.add(model);
+    // The chosen foot in colour; the others fade to a light grey "sketch".
+    var COLS = { skin: new THREE.Color(0xd6bba3), leather: new THREE.Color(0x6a3820), pipe: new THREE.Color(0x52301c), sole: new THREE.Color(0x1e1712) };
+    var GHOST = new THREE.Color(0xcdc8c1);
+    var GHOST_A = opts.ghostOpacity || 0.42;
+    // depth pre-pass: a translucent foot shows only its front surface
+    var depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, opacity: 0 });
 
     function geometry(m) {
       var g = new THREE.BufferGeometry();
@@ -508,73 +501,106 @@
       return g;
     }
 
-    var meshes = [];
-    var wanted = null, shown = null;
-    var dirty = true, shadowDirty = true, firstFrame = false;
+    var slots = TYPES.map(function (t, i) {
+      var outer = new THREE.Group();
+      var yaw = new THREE.Group();
+      outer.add(yaw);
+      var model = new THREE.Group();
+      model.position.set(-0.47, 0.032, 0);
+      yaw.add(model);
+      scene.add(outer);
+      var blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.set(0.02, 0.001, 0);
+      blob.scale.set(1.2, 0.46, 1);
+      yaw.add(blob);
+      var mats = {
+        skin: new THREE.MeshPhysicalMaterial({ roughness: 0.6, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xfff1e6), envMapIntensity: 0.7, transparent: true }),
+        leather: new THREE.MeshPhysicalMaterial({ roughness: 0.44, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.9, transparent: true }),
+        pipe: new THREE.MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5, transparent: true }),
+        sole: new THREE.MeshStandardMaterial({ roughness: 0.6, envMapIntensity: 0.6, transparent: true })
+      };
+      return { type: t, i: i, outer: outer, yaw: yaw, model: model, blob: blob, mats: mats, meshes: [], key: null, appear: 0 };
+    });
 
-    function loading(b) { if (opts.onLoading) opts.onLoading(b); }
-    function apply() {
-      var data = geo.get(wanted);
+    var gender = opts.gender || 'femme';
+    var sel = Math.max(0, TYPES.indexOf(opts.foot || 'grec')), pos = sel, posV = 0;
+    var dirty = true, firstFrame = false, complete = false, fills = 0;
+
+    function fill(slot) {
+      var k = keyOf(slot.type, gender);
+      if (slot.key === k) return;
+      slot.meshes.forEach(function (m) { slot.model.remove(m); if (!m.userData.shared) m.geometry.dispose(); });
+      slot.meshes = [];
+      slot.key = null;
+      var data = geo.get(k);
       if (!data) return;
-      if (shown === wanted) { loading(false); return; }
-      shown = wanted;
-      meshes.forEach(function (m) { model.remove(m); m.geometry.dispose(); });
-      meshes = [];
+      slot.key = k;
       function add(g, mat) {
+        var d = new THREE.Mesh(g, depthMat);
+        d.renderOrder = 1;
+        d.userData.shared = true;
+        slot.model.add(d);
+        slot.meshes.push(d);
         var m = new THREE.Mesh(g, mat);
-        m.castShadow = true;
+        m.renderOrder = 2;
         m.receiveShadow = true;
-        model.add(m);
-        meshes.push(m);
+        slot.model.add(m);
+        slot.meshes.push(m);
       }
-      add(geometry(data.foot), skinMat);
-      add(geometry(data.upper), leatherMat);
-      add(geometry(data.sole), soleMat);
+      add(geometry(data.foot), slot.mats.skin);
+      add(geometry(data.upper), slot.mats.leather);
+      add(geometry(data.sole), slot.mats.sole);
       var pts = [];
       for (var i = 0; i < data.piping.length; i += 3) pts.push(new THREE.Vector3(data.piping[i], data.piping[i + 1], data.piping[i + 2]));
-      var curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-      add(new THREE.TubeGeometry(curve, 160, 0.0062, 10, false), pipeMat);
-      pop = animated() ? 0 : 1;
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 160, 0.0062, 10, false), slot.mats.pipe);
+      slot.appear = firstFrame && animated() ? 0 : 1; // fade in, except in the very first frame
+      fills++;
       dirty = true;
-      shadowDirty = true;
-      loading(false);
     }
-    function setModel(type, gender) {
-      var k = type + '|' + gender;
-      if (k === wanted) return;
-      wanted = k;
-      if (geo.get(k)) apply();
-      else {
-        loading(true);
-        geo.need(k, function () { if (wanted === k) apply(); });
-      }
-      var other = gender === 'femme' ? 'homme' : 'femme';
-      geo.prefetch(['egyptien', 'grec', 'carre'].map(function (t) { return t + '|' + gender; })
-        .concat(['egyptien', 'grec', 'carre'].map(function (t) { return t + '|' + other; })));
+    function refresh() {
+      slots.forEach(fill);
+      if (opts.onLoading) opts.onLoading(!geo.get(keyOf(TYPES[sel], gender)));
+      dirty = true;
     }
+    geo.onBuilt(refresh);
+
     function setLeather(hex) {
-      leatherMat.color.set(hex);
-      var c = new THREE.Color(hex);
-      c.multiplyScalar(0.78);
-      pipeMat.color.copy(c);
+      COLS.leather.set(hex);
+      COLS.pipe.copy(COLS.leather).multiplyScalar(0.78);
       dirty = true;
     }
-    var scaleNow = 1, targetScale = 1, scaleSet = false, pop = 1;
+    var scaleNow = 1, targetScale = 1, scaleSet = false;
     function setScale(s) {
       targetScale = s;
       if (!scaleSet || !animated()) scaleNow = s; // no shrink at load
       scaleSet = true;
       dirty = true;
-      shadowDirty = true;
+    }
+    function setGender(g) {
+      if (g === gender) return;
+      gender = g;
+      refresh();
+      geo.want(sel, gender);
+    }
+    function setFoot(t) {
+      var i = TYPES.indexOf(t);
+      if (i < 0 || i === sel) return;
+      sel = i;
+      if (!animated()) { pos = sel; posV = 0; }
+      refresh();
+      geo.want(sel, gender);
+      lastInteract = performance.now();
+      dirty = true;
     }
 
     var camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
     var target = new THREE.Vector3(0, 0.2, 0);
     var MIN_EL = 0.07, MAX_EL = 1.38;
-    var az = -0.62, el = 0.5, vAz = 0, vEl = 0;
-    var goal = null;
-    var dragging = false, lastX = 0, lastY = 0, lastInteract = performance.now();
-    var width = 1, height = 1;
+    var az = -0.62, el = 0.5, vAz = 0, vEl = 0, goal = null;
+    var dragging = false, downT = 0, moved = 0, lastX = 0, lastY = 0, lastInteract = performance.now();
+    var width = 1, height = 1, spacing = 1.2;
+    var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -589,23 +615,29 @@
       var vHalf = THREE.MathUtils.degToRad(camera.fov / 2);
       var hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
       var fr = opts.frame || 1.12, se = Math.sin(el), needV = (0.44 + 0.22 * se * se) * fr, needH = 0.62 * fr;
-      return Math.max(needV / Math.tan(vHalf), needH / Math.tan(hHalf));
+      var r = Math.max(needV / Math.tan(vHalf), needH / Math.tan(hHalf));
+      // Neighbours peek in from the edges: centred on the edge when there is
+      // room (wide screens, as in the export), closer in on narrow screens so
+      // that a part of them still shows beside the chosen foot.
+      var halfW = r * Math.tan(hHalf), half = 0.42 * scaleNow;
+      var shown = Math.max(0.14, Math.min(half, halfW - 0.5 * scaleNow));
+      spacing = halfW + half - shown;
+      return r;
     }
     function wrap(a) {
       while (a > Math.PI) a -= 2 * Math.PI;
       while (a < -Math.PI) a += 2 * Math.PI;
       return a;
     }
-    function touched() {
-      lastInteract = performance.now();
-      if (opts.onInteract) opts.onInteract();
-    }
+    function touched() { lastInteract = performance.now(); }
 
     function onDown(e) {
       dragging = true;
       goal = null;
       lastX = e.clientX;
       lastY = e.clientY;
+      downT = performance.now();
+      moved = 0;
       vAz = vEl = 0;
       canvas.style.cursor = 'grabbing';
       touched();
@@ -616,19 +648,36 @@
       var dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
       var k = 5.2 / Math.max(width, 400);
-      vAz = -dx * k;
+      vAz = dx * k;
       vEl = dy * k;
       az += vAz;
       el = Math.min(MAX_EL, Math.max(MIN_EL, el + vEl));
-      lastInteract = performance.now();
+      touched();
       dirty = true;
     }
     function onUp(e) {
+      if (!dragging) return;
       dragging = false;
       canvas.style.cursor = '';
       if (!animated()) vAz = vEl = 0; // no inertia
       try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* capture not supported */ }
+      // a tap on a sketch picks that foot
+      if (moved < 6 && performance.now() - downT < 500 && opts.onPick) {
+        var r = canvas.getBoundingClientRect();
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        var objs = [];
+        slots.forEach(function (s) {
+          if (s.i !== sel && s.outer.visible) s.meshes.forEach(function (m) { if (m.material !== depthMat) objs.push(m); });
+        });
+        var hit = raycaster.intersectObjects(objs, false)[0];
+        if (hit) {
+          var picked = slots.filter(function (s) { return s.meshes.indexOf(hit.object) >= 0; })[0];
+          if (picked) opts.onPick(picked.type);
+        }
+      }
     }
     function nudge(dAz, dEl) {
       goal = null;
@@ -638,7 +687,7 @@
       touched();
       dirty = true;
     }
-    var VIEWS = { trois: { az: -0.62, el: 0.5 }, profil: { az: Math.PI / 2, el: 0.1 }, dessus: { az: Math.PI, el: 1.36 }, face: { az: 0, el: 0.32 } };
+    var VIEWS = { trois: { az: -0.62, el: 0.5 }, profil: { az: Math.PI / 2, el: 0.1 }, dessus: { az: Math.PI, el: 1.36 } };
     function view(name) {
       var v = VIEWS[name];
       if (!v) return;
@@ -647,11 +696,14 @@
       touched();
       dirty = true;
     }
+    // Keys on the canvas: ← → previous / next foot, Shift + ← → turn, ↑ ↓ tilt, Home = 3/4.
     function onKey(e) {
       var s = 0.14;
-      if (e.key === 'ArrowLeft') nudge(s, 0);
-      else if (e.key === 'ArrowRight') nudge(-s, 0);
-      else if (e.key === 'ArrowUp') nudge(0, s);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        var d = e.key === 'ArrowLeft' ? -1 : 1;
+        if (e.shiftKey) nudge(d * s, 0);
+        else if (opts.onStep) opts.onStep(d);
+      } else if (e.key === 'ArrowUp') nudge(0, s);
       else if (e.key === 'ArrowDown') nudge(0, -s);
       else if (e.key === 'Home') view('trois');
       else return;
@@ -665,7 +717,8 @@
     canvas.addEventListener('webglcontextlost', function () { if (opts.onContextLost) opts.onContextLost(); });
     canvas.addEventListener('webglcontextrestored', function () {
       makeEnvironment(); // the environment map was a GPU render target: draw it again
-      shadowDirty = dirty = true;
+      lastShadow = '';
+      dirty = true;
       firstFrame = false;
     });
 
@@ -690,7 +743,18 @@
       }
     }
 
-    var prevT = performance.now();
+    function sstep(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+    function paint(slot, a, vis) {
+      var op = (GHOST_A + (1 - GHOST_A) * a * a) * vis;
+      for (var k in slot.mats) {
+        var m = slot.mats[k];
+        m.color.copy(COLS[k]).lerp(GHOST, Math.min(1, (1 - a) * 1.1));
+        m.opacity = op;
+        m.envMapIntensity = (k === 'sole' ? 0.6 : 0.8) * (0.35 + 0.65 * a);
+      }
+    }
+
+    var prevT = performance.now(), lastShadow = '';
     function tick(t) {
       requestAnimationFrame(tick);
       var dt = Math.min(0.05, Math.max(0, (t - prevT) / 1000));
@@ -716,36 +780,72 @@
           vAz *= damp;
           vEl *= damp;
           dirty = true;
-        } else if (anim && !opts.noAuto && shown && t - lastInteract > 5000) {
-          az += dt * 0.12; // slow turn after 5 s without a touch
+        } else if (anim && !opts.noAuto && firstFrame && t - lastInteract > 5000) {
+          az -= dt * 0.12; // slow turn after 5 s without a touch
           dirty = true;
         }
       }
+      // carousel position: critically damped spring toward the chosen foot
+      if (Math.abs(sel - pos) > 1e-4 || Math.abs(posV) > 1e-4) {
+        if (anim) {
+          var w = 9, acc = w * w * (sel - pos) - 2 * w * posV;
+          posV += acc * dt;
+          pos += posV * dt;
+          if (Math.abs(sel - pos) < 1e-4 && Math.abs(posV) < 1e-3) { pos = sel; posV = 0; }
+        } else {
+          pos = sel;
+          posV = 0;
+        }
+        dirty = true;
+      }
       if (Math.abs(targetScale - scaleNow) > 1e-4) {
         scaleNow += (targetScale - scaleNow) * Math.min(1, dt * 8);
-        dirty = shadowDirty = true;
+        dirty = true;
       }
-      if (pop < 1) {
-        pop = Math.min(1, pop + dt * 3.2);
-        dirty = shadowDirty = true;
-      }
+      slots.forEach(function (s) {
+        if (s.key && s.appear < 1) {
+          s.appear = anim ? Math.min(1, s.appear + dt * 2.5) : 1;
+          dirty = true;
+        }
+      });
       if (!dirty) return;
       dirty = false;
-      var e3 = 1 - Math.pow(1 - pop, 3);
-      root.scale.setScalar(scaleNow * (0.97 + 0.03 * e3));
-      model.position.y = 0.032 + (1 - e3) * 0.025;
-      if (shadowDirty) {
-        renderer.shadowMap.needsUpdate = true;
-        shadowDirty = false;
-      }
+
       var r = frameDistance();
-      camera.position.set(target.x + r * Math.cos(el) * Math.cos(az), target.y + r * Math.sin(el), target.z + r * Math.cos(el) * Math.sin(az));
+      slots.forEach(function (s) {
+        var d = Math.abs(s.i - pos);
+        var alpha = d <= 1 ? 1 - sstep(d) : 0;
+        var vis = (d <= 1 ? 1 : 1 - sstep(d - 1)) * s.appear;
+        if (opts.ghosts === false && s.i !== sel) vis = 0;
+        var sz = scaleNow * (1 - 0.16 * sstep(Math.min(d, 1)));
+        s.outer.position.set((s.i - pos) * spacing, 0, -0.25 * sstep(Math.min(d, 1)));
+        s.outer.scale.setScalar(sz);
+        s.yaw.rotation.y = az - Math.PI / 2;
+        s.outer.visible = vis > 0.01 && s.meshes.length > 0;
+        paint(s, alpha, vis);
+        var cast = alpha > 0.5;
+        s.meshes.forEach(function (m) { if (m.material !== depthMat) m.castShadow = cast; });
+        s.blob.material.opacity = 0.75 * alpha * alpha * s.appear;
+        s.blob.visible = alpha > 0.01;
+      });
+      // only the chosen foot casts a shadow: redraw the map when it moved
+      var shadow = [az.toFixed(4), pos.toFixed(3), scaleNow.toFixed(4), fills].join();
+      if (shadow !== lastShadow) {
+        renderer.shadowMap.needsUpdate = true;
+        lastShadow = shadow;
+      }
+      camera.position.set(target.x, target.y + r * Math.sin(el), target.z + r * Math.cos(el));
       camera.lookAt(target);
       renderer.render(scene, camera);
-      if (shown && !firstFrame) {
+
+      if (!firstFrame && slots[sel].key) {
         firstFrame = true;
         lastInteract = performance.now(); // the 3/4 view stays 5 s before the slow turn
         if (opts.onFirstFrame) opts.onFirstFrame();
+      }
+      if (!complete && firstFrame && slots.every(function (s) { return Math.abs(s.i - sel) > 1 || (s.key && s.appear >= 1); })) {
+        complete = true;
+        if (opts.onComplete) opts.onComplete();
       }
       adapt(t);
     }
@@ -753,26 +853,30 @@
 
     // Compile the shaders now, while the first model is still being built:
     // one triangle per material stands in for the meshes.
-    if (!shown) {
-      var tri = new THREE.BufferGeometry();
-      tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
-      tri.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
-      var stand = [skinMat, leatherMat, soleMat, pipeMat].map(function (mat) {
+    var tri = new THREE.BufferGeometry();
+    tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    tri.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    var stand = [];
+    slots.forEach(function (s) {
+      [s.mats.skin, s.mats.leather, s.mats.sole, s.mats.pipe, depthMat].forEach(function (mat) {
         var m = new THREE.Mesh(tri, mat);
         m.castShadow = m.receiveShadow = true;
-        model.add(m);
-        return m;
+        s.model.add(m);
+        stand.push(m);
       });
-      try { renderer.compile(scene, camera); } catch (e) { /* compiled at the first frame instead */ }
-      stand.forEach(function (m) { model.remove(m); });
-      tri.dispose();
-    }
+    });
+    try { renderer.compile(scene, camera); } catch (e) { /* compiled at the first frame instead */ }
+    stand.forEach(function (m) { m.parent.remove(m); });
+    tri.dispose();
 
-    return { setModel: setModel, setLeather: setLeather, setScale: setScale, view: view };
+    refresh();
+    geo.want(sel, gender);
+    return { setFoot: setFoot, setGender: setGender, setLeather: setLeather, setScale: setScale, view: view };
   }
 
   /* ---------- Page controls ---------- */
   var FEET = { egyptien: 'égyptien', grec: 'grec', carre: 'carré' };
+  var TITLES = { egyptien: 'Égyptien', grec: 'Grec', carre: 'Carré' };
   function footLenMm(size) { return size * 6.667 - 12; }
   function sizeRange(g) { return g === 'homme' ? [39, 47] : [35, 42]; }
 
@@ -783,9 +887,12 @@
     var status = $('[data-mo-status]');
     var genderBtn = $('[data-mo-gender]');
     var input = $('[data-mo-size]');
+    var nameEl = $('[data-mo-name]');
+    var prevBtn = $('[data-mo-nav="-1"]');
+    var nextBtn = $('[data-mo-nav="1"]');
     var drawer = $('[data-mo-drawer]');
     var handle = $('[data-mo-handle]');
-    var state = { gender: 'femme', foot: 'egyptien', size: 38 };
+    var state = { gender: 'femme', foot: 'grec', size: 38 };
     var viewer = null, busy = true, failed = false, note = '', noteTimer = 0;
 
     function showStatus() {
@@ -801,27 +908,46 @@
       showStatus();
     }
 
-    // Start the default model now: three.js is still downloading.
+    // Start the models now: three.js is still downloading.
     var geo = createGeoSource(window.innerWidth < 700 ? 1.25 : 1, fail);
-    geo.need(state.foot + '|' + state.gender, function () {});
+    geo.want(TYPES.indexOf(state.foot), state.gender);
 
+    function navButton(btn, type) {
+      btn.hidden = !type;
+      if (!type) return;
+      btn.setAttribute('aria-label', 'Voir le pied ' + FEET[type]);
+      btn.querySelector('[data-mo-nav-label]').textContent = TITLES[type];
+    }
     function sync() {
-      var r = sizeRange(state.gender);
+      var r = sizeRange(state.gender), i = TYPES.indexOf(state.foot);
       genderBtn.textContent = state.gender === 'homme' ? 'un homme' : 'une femme';
-      $$('[data-mo-foot]').forEach(function (b) {
-        var on = b.getAttribute('data-mo-foot') === state.foot;
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      navButton(prevBtn, TYPES[i - 1]);
+      navButton(nextBtn, TYPES[i + 1]);
+      if (nameEl.textContent !== TITLES[state.foot]) nameEl.textContent = TITLES[state.foot];
+      $$('[data-mo-dot]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-mo-dot') === state.foot ? 'true' : 'false');
       });
       input.min = r[0];
       input.max = r[1];
       if (document.activeElement !== input) input.value = state.size;
+      var around = [TYPES[i - 1], TYPES[i + 1]].filter(Boolean).map(function (t) { return FEET[t]; }).join(' et ');
       canvas.setAttribute('aria-label', 'Vue 3D du mocassin ouvert sur un pied ' + FEET[state.foot] + ', pointure ' + state.size +
-        '. Faites glisser, ou utilisez les flèches du clavier, pour le faire pivoter.');
+        ', avec en transparence le pied ' + around + '. Faites glisser pour le faire pivoter ; au clavier, flèches gauche et droite pour changer de pied.');
       if (viewer) {
-        viewer.setModel(state.foot, state.gender);
+        viewer.setGender(state.gender);
+        viewer.setFoot(state.foot);
         viewer.setScale(footLenMm(state.size) / footLenMm(40));
       }
     }
+    function pick(type) {
+      if (TYPES.indexOf(type) < 0 || type === state.foot) return;
+      var focused = document.activeElement;
+      state.foot = type;
+      sync();
+      // a navigation button that just disappeared (first or last foot) hands focus to the other one
+      if ((focused === prevBtn || focused === nextBtn) && focused.hidden) (focused === prevBtn ? nextBtn : prevBtn).focus();
+    }
+    function step(d) { pick(TYPES[TYPES.indexOf(state.foot) + d]); }
     function setSize(n) {
       var r = sizeRange(state.gender);
       state.size = Math.max(r[0], Math.min(r[1], n));
@@ -836,8 +962,10 @@
       input.value = state.size;
       sync();
     });
-    $$('[data-mo-foot]').forEach(function (b) {
-      b.addEventListener('click', function () { state.foot = b.getAttribute('data-mo-foot'); sync(); });
+    prevBtn.addEventListener('click', function () { step(-1); });
+    nextBtn.addEventListener('click', function () { step(1); });
+    $$('[data-mo-dot]').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-mo-dot')); });
     });
     $$('[data-mo-step]').forEach(function (b) {
       b.addEventListener('click', function () { setSize(state.size + Number(b.getAttribute('data-mo-step'))); });
@@ -872,11 +1000,16 @@
     loadScript(BASE + 'three.r149.min.js' + QUERY).then(function () {
       try {
         viewer = createFootViewer(canvas, window.THREE, geo, {
+          foot: state.foot,
+          gender: state.gender,
           onLoading: function (b) { busy = b; showStatus(); },
+          onPick: pick,
+          onStep: step,
           onFirstFrame: function () {
             app.classList.add('is-live');
             document.documentElement.setAttribute('data-mo3d', 'ready');
           },
+          onComplete: function () { document.documentElement.setAttribute('data-mo3d-sketches', 'ready'); },
           onContextLost: function () { app.classList.remove('is-live'); }
         });
       } catch (e) {
