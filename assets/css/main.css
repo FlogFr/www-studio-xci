@@ -209,10 +209,15 @@ a.crumb-studio:hover { color: var(--ink); }
 .prose strong { color: var(--ink); font-weight: 600; }
 .prose a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .prose a:hover { text-decoration-thickness: 2px; }
+/* Buttons in the prose keep their own colours (.prose a would win otherwise) */
+.prose .btn-accent { color: var(--accent-ink); }
+.prose .btn-accent:hover { color: var(--accent); }
+.prose .btn-outline { color: var(--ink); }
+.prose .btn-outline:hover { color: var(--bg); }
 .prose ul:not([class]), .prose ol:not([class]) { padding-left: 1.3em; }
 .prose li + li { margin-top: .45em; }
 .prose li::marker { color: var(--ink); }
-.prose code { font-family: var(--font-mono); font-size: .84em; background: var(--surface); color: var(--accent); padding: .15em .4em; }
+.prose code { font-family: var(--font-mono); font-size: .84em; background: var(--surface); color: var(--accent); padding: .15em .4em; overflow-wrap: break-word; }
 .prose pre { background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); padding: 20px 24px; overflow-x: auto; font: 15px/1.75 var(--font-mono); }
 .prose pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
 .prose .prompt { color: var(--accent); }
@@ -287,6 +292,7 @@ a.install-card:hover { outline: 2px solid var(--ink); }
 
 /* App icon (software articles) */
 .app-icon { width: 88px; height: 88px; border-radius: 22%; box-shadow: 0 0 0 1px var(--line); }
+.app-icon.is-round { border-radius: 50%; box-shadow: none; } /* a round logo brings its own edge */
 
 /* Screenshots: phone frames and window captures */
 .shot a { display: block; }
@@ -353,6 +359,41 @@ a.install-card:hover { outline: 2px solid var(--ink); }
 .book-sub { margin-top: 14px; font-size: .95rem; line-height: 1.4; }
 .book-author { margin-top: 28px; font: 13px/1.4 var(--font-mono); color: #93a5e8; }
 .book-cover { width: 100%; height: auto; box-shadow: 14px 14px 0 var(--accent); }
+
+/* Gateway (Bosun): kubectl → Bosun → API server, with the IdP on the side */
+.gateway { border: 1px solid var(--line); background: var(--surface); padding: clamp(16px, 3vw, 32px); }
+.gateway figcaption { margin-top: 18px; font: 13px/1.5 var(--font-mono); color: var(--muted); }
+.gw {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "client login idp" "token . keys" "bosun bosun bosun" "as as as" "api api api";
+  font: 13px/1.4 var(--font-mono); color: var(--ink-soft);
+}
+.gw-box { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); }
+.gw-box strong { font: 700 1.1rem/1.25 var(--font-display); color: var(--ink); }
+.gw-tag { margin-bottom: 4px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gw-client { grid-area: client; }
+.gw-idp { grid-area: idp; }
+.gw-bosun { grid-area: bosun; flex-direction: row; align-items: center; gap: 16px; background: var(--accent-2); border-color: var(--accent-2); color: var(--accent-ink); }
+.gw-bosun img { flex: none; }
+.gw-bosun strong { color: var(--accent-ink); font-size: 1.5rem; }
+.gw-bosun ul { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 4px 0 0; padding: 0; list-style: none; }
+.gw-bosun li:not(:last-child)::after { content: "·"; margin-inline: 10px; }
+.gw code { font: inherit; }
+.gw-api { grid-area: api; border-color: var(--ink); }
+.gw-link { display: flex; align-items: center; gap: 8px; color: var(--accent); }
+.gw-login { grid-area: login; padding-inline: 14px; }
+.gw-arrow { font-size: 1.25rem; line-height: 1; }
+.gw-down { position: relative; margin-left: 24px; padding: 14px 0 16px 16px; border-left: 2px solid var(--accent); }
+.gw-down::after { content: ""; position: absolute; left: -7px; bottom: 0; border: 6px solid transparent; border-top: 8px solid var(--accent); border-bottom: 0; }
+.gw-token { grid-area: token; }
+.gw-keys { grid-area: keys; }
+.gw-as { grid-area: as; }
+.gw-dashed { color: var(--muted); border-left-style: dashed; border-left-color: var(--muted); }
+.gw-dashed::after { border-top-color: var(--muted); }
+.gw-step {
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 600;
+}
 
 /* Related */
 .related { border-top: 1px solid var(--line); padding-block: 64px 80px; }
@@ -679,8 +720,21 @@ body[data-universe="others"] { background-attachment: fixed; }
   .footer-bar { flex-direction: column; align-items: flex-start; }
 }
 
+/* Gateway diagram (Bosun) on phones: the login link stacks, then loses its word */
+@media (max-width: 520px) {
+  .gw { font-size: 12px; }
+  .gw-box { padding: 10px; }
+  .gw-box strong { font-size: 1rem; }
+  .gw-bosun { gap: 12px; }
+  .gw-bosun strong { font-size: 1.3rem; }
+  .gw-login { flex-direction: column; justify-content: center; gap: 4px; padding-inline: 8px; }
+  .gw-down { margin-left: 14px; padding-left: 10px; }
+}
+
 @media (max-width: 400px) {
   .rack { grid-template-columns: minmax(0, 1fr); }
+  .gw-word { display: none; }
+  .crumb-universe { font-size: .95rem; letter-spacing: .04em; } /* fits beside a header button at 320 px */
   .dsp-label { writing-mode: vertical-rl; transform: rotate(180deg); }
 }
 

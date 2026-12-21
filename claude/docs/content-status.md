@@ -10,6 +10,7 @@
 | `/son/sound-system/` | live | photo of the two stacks, anecdote of how/when it was acquired, current crossover frequencies and slopes, confirmation of the output numbering (open question 8) |
 | `/son/pavillon-directivite-constante/` | live, design documented (need, Keele, driver + price, OS-SE profile, BEM simulation, plan, renders, 800 Hz vs 1.2 kHz crossover, level budget and 12″ compatibility, STL, DSP starting points) | prototype photos, measured polars, measured crossover / delay / EQ, ME-12/300 and APA1000 specs, the head cabinet design |
 | `/logiciel/` | live | free-software / Linux / infra projects to list |
+| `/logiciel/bosun/` | live, user and admin guide (why, how it works, install in the cluster or next to it, Keycloak, Google, kubectl login, bastion hardening, configuration reference, troubleshooting) | licence, screenshots or a short demo if Florian wants one |
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
 | `/motion/` | live, empty gallery | every render (thumbnail 16:9, video link, software, year) |
 | `/web/` | live, six references with home-page captures, then the Mocassin ouvert showcase | year and stack of each site (only studio-xci.fr and the showcase have one), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
@@ -54,6 +55,10 @@
     name replace « Mocassin ouvert », and can the card name her? Settled: a
     concept for a friend, listed last in IV Web; the brand position shows
     « Mocassin ouvert »; the order button stays in demo mode.
+11. Bosun: which licence? The README calls it open source, but the
+    repository has no `LICENSE` file, so the page only says the code is on
+    GitHub. Should the page say more about other OpenID Connect providers
+    (the configuration accepts them, only Keycloak and Google are documented)?
 
 ## Sources of the facts already published
 
@@ -87,6 +92,15 @@
   animal communication and kinesiology in Nantes; Association POULE UP,
   Nantes, yearly music festival and parties, ticketing on HelloAsso.
 - IV Web screenshots — real captures of each home page by `scripts/web/`.
+- Bosun — the repository https://github.com/FlogFr/bosun (README, `docs/`
+  user and admin guides, `decisions/` ADRs 0003–0009, Helm chart) for every
+  feature, command, configuration key and error message; the example values
+  (`example.com`, `203.0.113.x`, `alice`, `acme`) are the docs' own. Release
+  `v0.1.0` (tag on the 21 December 2026 commit) checked by its download links
+  (chart, two archives, `SHA256SUMS`). Logo: `docs/assets/logo.svg`. Florian's
+  brief: why Bosun, install in the cluster or next to it as a bastion,
+  Keycloak and Google for now, « En espérant que cela améliore la sécurité de
+  vos clusters ».
 - Mocassin ouvert — the design export Florian sent (`design/mocassin-ouvert/`:
   texts, foot shapes and their descriptions, size ranges, colours, geometry,
   viewer) and his answers: a concept for a friend, brand shown as « Mocassin

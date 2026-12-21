@@ -34,6 +34,9 @@
 - Front-matter URLs go into `href` through `_includes/href.html`, never
   straight through `relative_url`: it turns `#installer` into `/#installer`,
   the home page.
+- Includes print front-matter text as raw HTML: no `<placeholder>` in it
+  (`bosun-<version>.tgz` opened a tag that swallowed the rest of the page);
+  reword, or write the HTML entity.
 - Videos: YouTube only, through `_includes/video.html` (lazy
   youtube-nocookie.com iframe, link to YouTube in the caption). No player API
   or other video JS on our pages.

@@ -33,7 +33,11 @@ The seven blank files were exported empty: those pages were designed in code,
 extending the identities of the three article mockups. Re-exported files must
 be viewed and this table updated. The horn article
 (`/son/pavillon-directivite-constante/`) has no mockup: it reuses the I Son
-article components, with a render as hero image.
+article components, with a render as hero image. The Bosun article
+(`/logiciel/bosun/`) has no mockup either: it reuses the II Logiciel article
+of file 21 (split hero, numbered sections, "En bref" box, blue + outline
+buttons, navy callout) and the software-guide components of MereDSP206
+(app icon, feature grid, install cards, terminals, tables).
 
 ### Viewing a mockup
 
@@ -107,7 +111,26 @@ III, IV and V are code-side designs, pending real mockups.
   capture's treatment (1 px `--line` border, 10 px radius, `--surface`
   while it loads), full text-column width, mono caption ending with a
   "voir sur YouTube" link.
-- App icon above the kicker (88 px, 22 % radius, 1 px `--line` ring).
+- App icon above the kicker (88 px, 22 % radius, 1 px `--line` ring); a round
+  logo (Bosun) is shown as a circle without the ring.
+- Gateway diagram (`visual-gateway.html`, Bosun hero): HTML boxes on a
+  `--surface` panel, mono labels. Row 1: *Poste* kubectl + kubelogin ·
+  step ① « connexion → » · *SSO* Keycloak / Google; row 2: ② « requête +
+  jeton » down to Bosun, a dashed muted line « clés de signature » from the
+  SSO; Bosun as a full-width `--accent-2` (navy) bar with its logo and « vérifie
+  le jeton · refuse --as · journalise »; ③ « en tant que keycloak:alice@… »
+  down to the « API server Kubernetes · RBAC décide » box (ink border). Steps
+  are 20 px `--accent` discs, arrows 2 px `--accent` lines with a triangle.
+  Under 520 px the labels shrink and the login step stacks; under 400 px the
+  word « connexion » goes (the caption says it all in words; the boxes are
+  `aria-hidden`).
+- Buttons inside the text (`<p class="ctas">`) keep their colours: white on
+  the accent for `btn-accent`, ink for `btn-outline`, as in file 21.
+- Inline `code` may break inside a long word (`overflow-wrap: break-word`)
+  so archive names and URLs never widen a phone page; not `anywhere`, which
+  would also squeeze table columns on desktop.
+- Under 400 px the universe label of the header shrinks (0.95 rem, tighter
+  tracking) so « II — LOGICIEL » fits beside a header button at 320 px.
 - `<kbd>` keys: mono, `--surface` fill, 2 px bottom border.
 - Install cards can carry a `note` line under the formats.
 - Tables are real table boxes (header and body columns aligned, full width);

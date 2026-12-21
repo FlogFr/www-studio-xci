@@ -35,9 +35,10 @@ make clean
 ```
 
 In a cloud session, start the Docker daemon first (`dockerd &`). When Docker
-Hub refuses the image (HTTP 429), build with the system Ruby and the same
-gems instead (`github-pages` 233, Jekyll 3.10), into the git-ignored
-`vendor/`:
+Hub refuses the image (HTTP 429), or bundler inside the container cannot
+verify rubygems.org (the session's HTTPS proxy CA is not trusted there),
+build with the system Ruby and the same gems instead (`github-pages` 233,
+Jekyll 3.10), into the git-ignored `vendor/`:
 
 ```
 bundle config set --local path vendor/bundle && bundle install
@@ -99,6 +100,15 @@ cores for the retained design, 1/6 octave plus the 6.3–10 kHz points).
   writes the STL inputs, `python3 -m http.server 8765` serves the folder,
   `node shoot.js views.json` renders at 2400 × 1650, `python3 finish.py
   ../../../assets/img/pavillon` crops and saves 1600 × 1100 WebP.
+
+### Bosun
+
+`scripts/bosun/og-card.sh` turns the project's logo
+(`assets/img/bosun/logo.svg`, copied unchanged from the repository's
+`docs/assets/logo.svg`) into `assets/img/bosun/logo-512.png` (JSON-LD
+`image`) and the social card `assets/img/og/bosun.png` (1200 × 630, II ·
+Logiciel colours). It needs `rsvg-convert` (`apt install librsvg2-bin`; the
+cloud sessions' ImageMagick cannot read SVG).
 
 ### Mocassin ouvert showcase
 

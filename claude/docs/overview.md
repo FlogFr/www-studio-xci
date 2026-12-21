@@ -10,7 +10,7 @@ each with its own visual identity.
 | # | Universe | Slug | Content | Main audience |
 |---|----------|------|---------|---------------|
 | I | Son | `/son/` | MereDSP206 app, the sound system, the constant-directivity horn (B&C DE750TN on a 3D-printed OS-SE waveguide) | Public / DJs / DSP 206 owners — MereDSP206 is promoted |
-| II | Logiciel | `/logiciel/` | Free software, Linux, infrastructure, *The Art Of Kubernetes* book, Infratelier | Tech peers, recruiters, training clients |
+| II | Logiciel | `/logiciel/` | Free software, Linux, infrastructure, *The Art Of Kubernetes* book, Bosun (SSO gateway for the Kubernetes API), Infratelier | Tech peers, recruiters, training clients |
 | III | Motion | `/motion/` | Blender, 2D/3D animation, renders | Portfolio |
 | IV | Web | `/web/` | Websites made for others (emrire.fr, pouleup.org), own sites (studio-xci.fr, infratelier.com, theartofkubernetes.com, hydrocamp.fr) and showcases hosted here (Mocassin ouvert, a 3D product-page concept for a friend) | Professional references (LinkedIn) |
 | V | Others | `/others/` | Shaping (foils, boards, composites — hydrocamp.fr) and anything else | Curious visitors, makers |
@@ -42,6 +42,15 @@ Roman numerals are reused to number the universes (I → V), and 404 is "CDIV".
   are the source of truth for the user guide on `/son/meredsp206/`.
 - Thomann gave its agreement to distribute MereDSP206 publicly and wished the
   project success.
+- Bosun: https://github.com/FlogFr/bosun , a gateway in front of the
+  Kubernetes API (Go): users log in with Keycloak or Google through kubelogin,
+  Bosun validates the ID token and forwards each request with Kubernetes
+  impersonation, so RBAC applies per person and requests are logged by name.
+  Runs in the cluster (Helm chart) or next to it (binary, container), as the
+  single way in, like a bastion. v0.1.0 (December 2026), early development;
+  a release on every merge to `main`. Florian's brief: compatible with
+  Keycloak and Google for now. The repository's README and `docs/` are the
+  source of truth for `/logiciel/bosun/`.
 
 ## Goals
 

@@ -26,6 +26,7 @@ _includes/
   terminal.html shots.html video.html                        ← content blocks
   href.html            link target for a front-matter URL (keeps #anchors)
   visual-dsp.html visual-stacks.html visual-horn.html visual-book.html  ← hero visuals
+  visual-gateway.html  (Bosun: kubectl → Bosun → API server, HTML boxes)
   visual-image.html                                          ← hero render / photo
                        (visual-horn.html is also included in the horn article body)
 _son/ _logiciel/ _motion/ _others/     one collection per universe (articles)
@@ -35,7 +36,8 @@ index.md  404.html  robots.txt  CNAME  favicon.ico
 assets/css/main.css    all styles (tokens per universe, see design.md)
 assets/img/            favicon.svg, favicon-32.png, apple-touch-icon.png, logo.png, og/*.png
 assets/img/<project>/  a project's own images (meredsp206/: icon, screenshots;
-                       pavillon/: charts, plan, renders; web/: reference captures)
+                       pavillon/: charts, plan, renders; web/: reference captures;
+                       bosun/: logo.svg from the project, logo-512.png)
 assets/files/<project>/ downloadable files (pavillon/: STL zip, baffle template SVG)
 assets/showcase/<slug>/ a showcase's own CSS, JS and images (mocassin-ouvert/: mocassin.css,
                        mocassin.js, three.r149.min.js, poster-*.webp)
@@ -43,6 +45,7 @@ scripts/make-images.sh regenerates favicon/logo/og images (ImageMagick)
 scripts/pavillon/      horn geometry, BEM simulation, charts, plan, STL (Python, see its README)
 scripts/web/           IV Web reference screenshots (Playwright, see its README)
 scripts/mocassin-ouvert/ three.js subset build, poster render, social card (see its README)
+scripts/bosun/         raster logo and social card from the project's SVG logo (see its README)
 Gemfile Makefile .claude/launch.json   local preview tooling
 ```
 
@@ -136,12 +139,12 @@ JavaScript. Every asset URL gets `?v=<build time>`.
 | `description` | Meta description and card text (140–160 chars) |
 | `lede` | Hero paragraph (defaults to `description`) |
 | `kicker` | Small label above the title |
-| `app_icon` | `{src, alt}`: a software project's icon, shown above the kicker (96 px box) |
+| `app_icon` | `{src, alt, round}`: a software project's icon, shown above the kicker (96 px box); `round: true` for a round logo (no square ring) |
 | `version` | Shown as `v…` in the hero meta line |
 | `image` | Social card, when the project has its own (default: the universe's) |
 | `date`, `order` | Publication date (latest list) and order inside the universe |
 | `status` | e.g. "En cours", shown on cards |
-| `hero_visual` | `dsp`, `stacks`, `horn`, `book`, `image` → `_includes/visual-<name>.html` |
+| `hero_visual` | `dsp`, `stacks`, `horn`, `book`, `gateway`, `image` → `_includes/visual-<name>.html` |
 | `hero_image` | `{src, w, h, alt, caption}` for `hero_visual: image` (a render or a photo) |
 | `hero_layout` | `split` (default), `split-narrow`, `wide` (visual under the text) |
 | `header_cta`, `ctas` | Header button / hero buttons (`label`, `url`, `icon`, `style`) |
@@ -155,7 +158,8 @@ Any other key can feed a content include, e.g. `features`, `rack`, `chain`,
 `install`, used in the Markdown as `{% include features.html items=page.features %}`.
 
 - `install`: cards `{id, name, formats, url, note, primary}`; `id` is the
-  anchor the hero buttons point to.
+  anchor the hero buttons point to. Includes print front-matter text as raw
+  HTML: never write a `<placeholder>` in it (it swallows the rest of the page).
 - `terminals`: named lists of shell lines →
   `{% include terminal.html commands=page.terminals.linux_build %}`. The `$`
   prompt is not selectable; a line starting with `#` is a comment.
@@ -177,6 +181,10 @@ Any other key can feed a content include, e.g. `features`, `rack`, `chain`,
 - `Text {: .note}` for a disclaimer box; `1. … {: .numbered}` for a numbered list.
 - `<div class="lang-en" lang="en" markdown="1">` for an English summary.
 - `<kbd>Ctrl</kbd> + <kbd>Z</kbd>` for keyboard shortcuts.
+- `<p class="ctas">` with `<a class="btn btn-accent">` / `btn-outline` links for
+  buttons inside the text (external links end with `{% include icon.html name="external" %}`).
+- Fenced code blocks (```` ```yaml ````, ```` ```ini ````, ```` ```text ````) for
+  files and command output; `terminal.html` only for shell commands to copy.
 - `### Title {#id}` sub-sections are not in the TOC; use them inside a long
   `##` section (e.g. one per settings block of a screen).
 - Keep YAML flow mappings quoted when the value contains a comma.

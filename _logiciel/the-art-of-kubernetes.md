@@ -22,6 +22,7 @@ facts:
   - { label: Format, value: Kindle (Amazon.fr) }
   - { label: Site, value: theartofkubernetes.com, url: "https://theartofkubernetes.com/" }
 related:
+  - /logiciel/bosun/
   - /son/meredsp206/
 schema:
   "@type": Book

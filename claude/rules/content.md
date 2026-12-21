@@ -28,10 +28,14 @@
   multiplication, "–" for ranges (800 Hz – 1 kHz), units with a space (12 m, 300 W).
 - One article = one project. Use `##` headings with an explicit id
   (`## Titre {#slug}`): they feed the numbered table of contents.
-- Software pages (MereDSP206) are user documentation: what it does, install,
-  connect, then one section per screen with its screenshot, a settings
-  reference table, troubleshooting. Take every feature, range and command
-  from the project's repository (README, docs, code), never from memory.
+- Software pages (MereDSP206, Bosun) are user documentation: why, what it
+  does, install, connect, then one section per screen (or per setup case)
+  with its screenshot or files, a settings reference table, troubleshooting.
+  Take every feature, range and command from the project's repository
+  (README, docs, code), never from memory.
+- Commands, configuration files and their example values (`example.com`,
+  `203.0.113.x`, `alice`) are copied from the project's docs, so a reader can
+  match the page with the full guide; only the prose around them is French.
 - Downloads link to the project's latest GitHub release
   (`/releases/latest`); install steps name the files of that release and come
   from the repository README (*Install*).
