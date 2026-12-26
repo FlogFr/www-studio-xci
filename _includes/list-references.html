@@ -1,6 +1,6 @@
 {%- comment -%}
   IV Web: references from _data/web.yml. A url without a scheme (/web/x/) is a
-  showcase hosted on this site: internal link, "Voir la vitrine".
+  page hosted on this site: internal link, "Voir la vitrine" (or its `link`).
 {%- endcomment -%}
 <ul class="references">
   {%- for s in site.data.web %}
@@ -28,7 +28,7 @@
         {%- if s.stack %}<span>{{ s.stack | join: " · " }}</span>{% endif -%}
       </p>
       {%- if internal %}
-      <a class="ref-link" href="{{ href }}">Voir la vitrine {% include icon.html name="arrow" %}<span class="sr-only"> {{ s.name }}</span></a>
+      <a class="ref-link" href="{{ href }}">{{ s.link | default: "Voir la vitrine" }} {% include icon.html name="arrow" %}<span class="sr-only"> {{ s.name }}</span></a>
       {%- else %}
       <a class="ref-link" href="{{ href }}">Voir le site {% include icon.html name="external" %}<span class="sr-only"> {{ s.name }}</span></a>
       {%- endif %}

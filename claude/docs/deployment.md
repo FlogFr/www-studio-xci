@@ -110,6 +110,25 @@ cores for the retained design, 1/6 octave plus the 6.3–10 kHz points).
 Logiciel colours). It needs `rsvg-convert` (`apt install librsvg2-bin`; the
 cloud sessions' ImageMagick cannot read SVG).
 
+### Météo glisse dashboard
+
+- Normals: `python3 scripts/meteo/normales.py [--download]` (see its README)
+  writes `assets/showcase/meteo/normales-nantes.json`. Rerun with
+  `--download` after moving the Nantes point in `_data/meteo.yml`.
+- The page calls Open-Meteo from the visitor's browser: nothing to deploy
+  but the static files. The `www-studio-xci` cloud environment allows
+  `api.open-meteo.com`, `marine-api.open-meteo.com`,
+  `archive-api.open-meteo.com`, `geocoding-api.open-meteo.com` and
+  `open-meteo.com` (docs), but the cloud sessions share an IP that is often
+  over Open-Meteo's free daily quota (`Daily API request limit exceeded`);
+  the marine API and the geocoder may still answer. Check the layout then
+  with the forecast and archive answers mocked (Playwright `page.route`),
+  and never publish such a screenshot.
+- IV Web capture, once the forecast API answers:
+  `STUDIO_ORIGIN=http://localhost:4000 scripts/web/make-shots.sh meteo`
+  (waits for `data-meteo="ready"`), then add `image` and `alt` to its entry
+  in `_data/web.yml`.
+
 ### Mocassin ouvert showcase
 
 Everything generated comes from `scripts/mocassin-ouvert/` (commands in its

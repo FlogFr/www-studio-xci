@@ -1,0 +1,30 @@
+# Points of the /web/meteo/ dashboard (web/meteo.html, assets/showcase/meteo/meteo.js,
+# scripts/meteo/normales.py). Coordinates from the Open-Meteo geocoding API
+# (GeoNames), rounded to 4 decimals. Mazerolles is not in it: its point is
+# halfway between Sucé-sur-Erdre and Petit-Mars, on the Plaine de Mazerolles
+# (open question in claude/docs/content-status.md).
+#   name / short   shown on the page (short: the phone summary)
+#   note           shown after the name (the water body)
+#   offshore       surf only: the direction the wind comes from (degrees) when it
+#                  blows straight from the land to the sea at the beach
+nantes:
+  name: Nantes
+  lat: 47.2173
+  lon: -1.5534
+mazerolles:
+  name: Mazerolles
+  note: Erdre
+  lat: 47.364
+  lon: -1.494
+brevin:
+  name: Saint-Brevin-les-Pins
+  short: St-Brevin
+  lat: 47.2469
+  lon: -2.1665
+gilles:
+  name: Saint-Gilles-Croix-de-Vie
+  short: St-Gilles
+  lat: 46.6997
+  lon: -1.9465
+  offshore: 60
+  offshore_label: secteur est-nord-est

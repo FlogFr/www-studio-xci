@@ -34,3 +34,7 @@ reported as `FAIL` and its image is left as it was.
   it are in), then 1.2 s for the still image to fade out; the slow turn only
   starts 5 s after the first frame. Capture it
   from the local build (`STUDIO_ORIGIN`) until it is deployed.
+- meteo (the dashboard hosted on studio-xci.fr): `waitFor` the page's
+  `data-meteo="ready"` flag, set once the forecasts are drawn. When Open-Meteo
+  refuses the capture machine (free quota used up), the flag never comes and
+  the capture fails: the dashboard is never captured with mocked data.

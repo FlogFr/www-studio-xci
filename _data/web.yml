@@ -1,5 +1,5 @@
 # IV Web — references. One entry per site: sites made for others first, then
-# my own sites.
+# my own sites, then the pages hosted here (showcases, the dashboard).
 #
 #   - name: Nom du site            (required)
 #     url: https://exemple.fr/     (required; a path such as /web/x/ for a
@@ -11,6 +11,7 @@
 #     text: Une ou deux phrases : le besoin, ce qui a été livré.
 #     image: /assets/img/web/<slug>.webp   (1280 × 800 capture, scripts/web/)
 #     alt: Ce que montre la capture.
+#     link: Voir le tableau de bord  (link text of a page hosted here; default "Voir la vitrine")
 #
 # TODO: year and stack of each site (see claude/docs/content-status.md).
 
@@ -99,3 +100,16 @@
     La vitrine Mocassin ouvert : le mocassin en cuir brun sur un pied grec, vu
     de trois quarts, entre les pieds égyptien et carré esquissés en blanc sur
     les bords, au-dessus de la pointure et du bouton de précommande.
+
+- name: Météo glisse
+  url: /web/meteo/
+  for: Moi
+  kind: Tableau de bord · Prévisions en direct
+  stack: [Open-Meteo, JavaScript]
+  link: Voir le tableau de bord
+  text: >-
+    Mon tableau de bord avant d'aller sur l'eau : le temps du jour à Nantes
+    face aux normales et à l'an dernier, le vent de demain sur l'Erdre et à
+    Saint-Brevin, les vagues de demain à Saint-Gilles avec un verdict pour le
+    surf.
+  # TODO: capture (scripts/web/make-shots.sh meteo) once the forecast API answers the capture machine

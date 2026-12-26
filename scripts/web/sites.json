@@ -14,5 +14,11 @@
     "url": "https://studio-xci.fr/web/mocassin-ouvert/",
     "waitFor": "html[data-mo3d-sketches=ready]",
     "wait": 1200
+  },
+  {
+    "slug": "meteo",
+    "url": "https://studio-xci.fr/web/meteo/",
+    "waitFor": "html[data-meteo=ready]",
+    "wait": 800
   }
 ]

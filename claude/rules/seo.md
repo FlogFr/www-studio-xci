@@ -25,7 +25,9 @@
   live home page, dialogs dismissed, never retouched), with an `alt` in
   `_data/web.yml` that says what the capture shows. A showcase hosted here is
   captured from the local build before its first deploy (`STUDIO_ORIGIN`),
-  once its 3D view has drawn, and gets its own social card.
+  once its 3D view has drawn, and gets its own social card. The dashboard is
+  captured with live data only (`data-meteo="ready"`), never with mocked
+  forecasts; until then its card has no image and it uses the IV Web card.
 - Link between projects whenever it is natural (`related:` front matter and in
   the text). Cross-list a project in a second universe with `also_in:`.
 - Keep the site fast: one CSS file, no JS framework, fonts with

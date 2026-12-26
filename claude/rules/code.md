@@ -7,11 +7,21 @@
   user asks.
 - No JavaScript unless a feature cannot work without it. Pages must be fully
   readable with JS off (a 3D view falls back to a still render of itself).
-- Showcases (IV Web pages built in someone else's design, `layout: showcase`)
-  are the one exception to one-CSS / no-JS: their own CSS, JS and images live
-  in `assets/showcase/<slug>/`, are loaded by that page only (front matter
-  `styles`, `scripts`, `preload`, `fonts`), and their CSS is scoped to the
-  showcase's root class. No framework: port a React export to plain JS.
+- Pages with their own assets (`layout: showcase`) are the one exception to
+  one-CSS / no-JS: showcases (IV Web pages built in someone else's design)
+  and the Météo glisse dashboard (live forecasts cannot work without JS).
+  Their CSS, JS and data live in `assets/showcase/<slug>/`, are loaded by that
+  page only (front matter `styles`, `scripts`, `preload`, `preconnect`,
+  `fonts`), and their CSS is scoped to the page's root class. No framework:
+  port a React export to plain JS.
+- Live data is fetched by the visitor's browser from a free, keyless, CORS
+  API (Open-Meteo), never at build time: the Pages workflow has no schedule.
+  Keep its licence link next to the data, ask for every point in one request
+  where the API allows it, and show a readable error per card when a request
+  fails (the cloud sessions' shared IP often hits the free quota).
+- Data a live page compares with (e.g. the Nantes normals) is precomputed by
+  a script under `scripts/<project>/` from the same source as the live
+  request, so both sides of a comparison use the same model.
 - A new design export of a showcase replaces the previous one in
   `design/<slug>/` and its reference captures; port its changes by hand into
   `assets/showcase/<slug>/` (never ship the export's React runtime).

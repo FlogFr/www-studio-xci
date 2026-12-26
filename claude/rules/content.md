@@ -9,9 +9,14 @@
   - III Motion — portfolio: show the result first, the making-of after.
   - IV Web — professional references (LinkedIn, friends, associations): client,
     need, what was delivered, link. Sites made for others come before
-    Florian's own, then the showcases hosted here (concepts such as Mocassin
-    ouvert) last; every reference shows a capture of its home page, and the
-    capture links to the site.
+    Florian's own, then the pages hosted here last (showcases such as
+    Mocassin ouvert, then the Météo glisse dashboard); every reference shows
+    a capture of its home page, and the capture links to the site.
+  - The Météo glisse dashboard (`/web/meteo/`) is read in one glance, on a
+    phone first: each card leads with its number or verdict, details after;
+    a phone summary lists the four headlines. Its points live in
+    `_data/meteo.yml`; its surf grid is in `meteo.js` and in the method
+    table of the page, which must say the same thing.
   - A showcase keeps the studio header to leave it (no footer) and stays
     faithful to its mockup; mockup placeholders (`[Marque]`, `[PRIX]`) are
     replaced by Florian's answer or left out, and a button that cannot work

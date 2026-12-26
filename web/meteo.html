@@ -1,0 +1,92 @@
+---
+layout: showcase
+universe: web
+permalink: /web/meteo/
+title: "Météo glisse Nantes : pluie, vent et vagues"
+image: /assets/img/og/web.png
+description: >-
+  Mon tableau de bord météo : le temps du jour à Nantes face aux normales et à
+  l'an dernier, le vent de demain sur l'Erdre et à St-Brevin, le surf à St-Gilles.
+styles: [/assets/showcase/meteo/meteo.css]
+scripts: [/assets/showcase/meteo/meteo.js]
+preconnect: [https://api.open-meteo.com, https://marine-api.open-meteo.com, https://archive-api.open-meteo.com]
+---
+{%- comment -%}
+  A dashboard, not a showcase in someone else's design: it uses the showcase
+  layout for its own CSS / JS and the IV Web tokens. Everything inside the
+  cards is drawn by meteo.js from Open-Meteo (see claude/docs/architecture.md).
+{%- endcomment -%}
+<div class="mt wrap" data-mt data-mt-places="{{ site.data.meteo | jsonify | escape }}" data-mt-normals="{{ '/assets/showcase/meteo/normales-nantes.json' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <header class="mt-head">
+    <div>
+      <h1 class="mt-title">Météo glisse</h1>
+      <p class="mt-sub">Nantes aujourd’hui, le vent et les vagues de demain.</p>
+    </div>
+    <div class="mt-sync">
+      <p class="mt-updated" data-mt-updated role="status">Chargement des prévisions…</p>
+      <button class="btn btn-outline btn-sm mt-refresh" type="button" data-mt-refresh>Actualiser</button>
+    </div>
+  </header>
+
+  <noscript><p class="mt-nojs">Ce tableau de bord charge les prévisions dans le navigateur : il demande JavaScript. La méthode est décrite plus bas.</p></noscript>
+
+  <ul class="mt-brief" data-mt-brief aria-label="En bref"></ul>
+
+  <div class="mt-grid">
+    <section class="mt-card" id="nantes" aria-labelledby="mt-nantes-title">
+      <header class="mt-card-head">
+        <h2 class="mt-card-title" id="mt-nantes-title">Nantes</h2>
+        <p class="mt-card-when" data-mt-when="nantes">aujourd’hui</p>
+      </header>
+      <div class="mt-card-body" data-mt-body="nantes"><p class="mt-wait">Chargement…</p></div>
+    </section>
+
+    <section class="mt-card" id="vent" aria-labelledby="mt-wind-title">
+      <header class="mt-card-head">
+        <h2 class="mt-card-title" id="mt-wind-title">Vent</h2>
+        <p class="mt-card-when" data-mt-when="wind">demain</p>
+      </header>
+      <div class="mt-card-body" data-mt-body="wind"><p class="mt-wait">Chargement…</p></div>
+    </section>
+
+    <section class="mt-card" id="surf" aria-labelledby="mt-surf-title">
+      <header class="mt-card-head">
+        <h2 class="mt-card-title" id="mt-surf-title">Surf <span>Saint-Gilles-Croix-de-Vie</span></h2>
+        <p class="mt-card-when" data-mt-when="surf">demain</p>
+      </header>
+      <div class="mt-card-body" data-mt-body="surf"><p class="mt-wait">Chargement…</p></div>
+    </section>
+  </div>
+
+  <footer class="mt-foot">
+    <p class="mt-credit">Données météo <a href="https://open-meteo.com/">Open-Meteo.com</a> (licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>) · prévisions Météo-France · normales calculées à partir de la réanalyse ERA5 de Copernicus.</p>
+    {%- assign m = site.data.meteo %}
+    <details class="mt-method">
+      <summary>Méthode et limites</summary>
+      <div class="mt-method-body">
+        <h2>Nantes, aujourd’hui</h2>
+        <p>Températures minimale et maximale, cumul et risque de pluie du jour, à {{ m.nantes.lat | replace: ".", "," }}° N, {{ m.nantes.lon | abs | replace: ".", "," }}° O, d’après la prévision d’Open-Meteo : en France, les modèles AROME (maille de 1,5 km) et ARPEGE de Météo-France ; le risque de pluie vient des prévisions d’ensemble.</p>
+        <p>La <strong>normale</strong> est la moyenne 1991–2020 au même point, sur une fenêtre de 15 jours centrée sur la date : température d’ERA5-Land (maille de 0,1°), pluie d’ERA5 (0,25°), les deux réanalyses de Copernicus (fichier <a href="{{ '/assets/showcase/meteo/normales-nantes.json' | relative_url }}">normales-nantes.json</a>). <strong>L’an dernier</strong>, c’est la même réanalyse au même jour. Les écarts portent sur la température moyenne du jour, (min + max) / 2 ; « de saison » veut dire à moins d’un demi écart-type de la normale, « bien plus » à plus d’un écart-type et demi.</p>
+        <p>Limites : la réanalyse a une maille plus large (11 à 25 km) que la prévision, d’où un écart possible d’environ 1 °C ; sa pluie est lissée : elle donne 701 mm par an en moyenne à Nantes sur 1991–2020.</p>
+
+        <h2>Vent, demain</h2>
+        <p>Vent moyen et rafales à 10 m, en nœuds, heure par heure entre le lever et le coucher du soleil (une heure sur deux quand les jours sont longs). La flèche montre où va le vent, le nom de la direction dit d’où il vient. La force est celle de l’échelle de Beaufort.</p>
+        <p>Points de prévision : Mazerolles, sur l’Erdre entre Sucé-sur-Erdre et Petit-Mars ({{ m.mazerolles.lat | replace: ".", "," }}° N, {{ m.mazerolles.lon | abs | replace: ".", "," }}° O) ; Saint-Brevin-les-Pins ({{ m.brevin.lat | replace: ".", "," }}° N, {{ m.brevin.lon | abs | replace: ".", "," }}° O).</p>
+
+        <h2>Surf, demain</h2>
+        <p>Hauteur significative des vagues, période de pic de la houle (à défaut, période moyenne des vagues) et direction de la houle, au point du modèle de vagues d’Open-Meteo le plus proche de Saint-Gilles-Croix-de-Vie ; vent de la prévision au même endroit. La hauteur est celle du large, pas la taille au pic.</p>
+        <p>Chaque heure de jour reçoit des points :</p>
+        <table class="mt-rules">
+          <thead><tr><th scope="col">Critère</th><th scope="col">0 point</th><th scope="col">1 point</th><th scope="col">2 points</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vagues</th><td>—</td><td>0,5 – 0,8 m ou 2,5 – 3,5 m</td><td>0,8 – 2,5 m</td></tr>
+            <tr><th scope="row">Période</th><td>moins de 7 s</td><td>7 – 10 s</td><td>10 s et plus</td></tr>
+            <tr><th scope="row">Vent</th><td>de travers 10 – 18 nds, de mer 8 – 14 nds</td><td>de travers jusqu’à 10 nds, de mer jusqu’à 8 nds, de terre plus de 20 nds</td><td>moins de 5 nds, ou de terre jusqu’à 20 nds</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Bon</strong> à partir de 5 points, <strong>moyen</strong> à 3 ou 4, <strong>non</strong> en dessous. C’est non d’office sous 0,5 m (plat), au-dessus de 3,5 m, avec un vent de mer de plus de 14 nds ou un vent de travers de plus de 18 nds. Le vent est « de terre » quand il vient à moins de 45° du {{ m.gilles.offshore_label }} ({{ m.gilles.offshore }}°), « de mer » quand il s’en écarte de plus de 112,5°.</p>
+        <p>Limites : la marée, l’orientation de la houle par rapport à la plage et les bancs de sable ne sont pas pris en compte.</p>
+      </div>
+    </details>
+  </footer>
+</div>

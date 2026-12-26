@@ -33,7 +33,8 @@ The seven blank files were exported empty: those pages were designed in code,
 extending the identities of the three article mockups. Re-exported files must
 be viewed and this table updated. The horn article
 (`/son/pavillon-directivite-constante/`) has no mockup: it reuses the I Son
-article components, with a render as hero image. The Bosun article
+article components, with a render as hero image. The Météo glisse
+dashboard (`/web/meteo/`) has no mockup (see its section below). The Bosun article
 (`/logiciel/bosun/`) has no mockup either: it reuses the II Logiciel article
 of file 21 (split hero, numbered sections, "En bref" box, blue + outline
 buttons, navy callout) and the software-guide components of MereDSP206
@@ -207,6 +208,41 @@ Differences from the export, and why:
   sketch, and ← / → on the focused canvas (Shift + ← / → turns the foot,
   ↑ / ↓ tilts it, Home = 3/4 view). Dragging turns the foot, as in the
   export; it does not swipe to the next one.
+
+## Dashboard: Météo glisse (`/web/meteo/`)
+
+No mockup: designed in code in the IV Web identity (cream page, Fraunces
+titles, Inter text, JetBrains Mono labels), with the dataviz method for the
+data marks. `assets/showcase/meteo/meteo.css`, scoped to `.mt`.
+
+- Page head: « Météo glisse » (Fraunces, up to 2.9 rem) and one line under
+  it; on the right, « Mis à jour à 11 h 06 » (mono, muted) and an outline
+  *Actualiser* button. Under 720 px, a summary list comes first (bordered
+  rows: mono label, bold value): Nantes min → max · rain, Mazerolles and
+  St-Brevin wind range and direction, St-Gilles level and windows. Each row
+  links to its card.
+- Three cards in a row (`--surface-2`, 1 px `--line`), two then one under
+  1080 px (the surf card full width), stacked under 720 px. Card head:
+  Fraunces title, the day in accent mono caps, a rule under it. At 1280 ×
+  800 the three cards fit above the fold.
+- Numbers: Inter 600 (2.25 rem for the stat tiles, 1.9 rem for wind ranges),
+  proportional figures; tables in JetBrains Mono 12 px.
+- Directions are words (« ouest », « sud-ouest »), not letters: a lone « O »
+  reads as a zero. Arrows point where the wind (or swell) goes.
+- Data colours (custom properties on `.mt`): today's temperature range in
+  `var(--accent)`; rain in blue `#257de0`; normal and last year in the
+  context grey `#bdb3a2` (emphasis: today is the only coloured bar); wind
+  cells on the dataviz blue ramp by 5-knot class (`#cce3fd` … `#0e3d7e`, ink
+  text up to 15–20 kn, white from 20 kn, all ≥ 4.5:1); surf levels in the
+  status colours with an icon (✓ good `#0aac23`, wave warning `#fbb315`,
+  ✕ critical `#dc3c3d`), ink on green and yellow, white only in the large
+  badge on red (3:1 large text).
+- Marks: 10 px bars with 4–5 px rounded ends, square at the zero line; 2 px
+  gaps between table cells; the current hour of the rain strip is a 1.5 px
+  dashed line.
+- Surf wind numbers: bold when the wind blows from the land, muted italic
+  when it blows from the sea (legend under the table).
+- Under 400 px: stat tiles stack, numbers and tables shrink (tables 10.5 px).
 
 ## Deliberate differences from the mockups
 

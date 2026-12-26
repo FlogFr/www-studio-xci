@@ -13,8 +13,9 @@
 | `/logiciel/bosun/` | live, user and admin guide (why, how it works, install in the cluster or next to it, Keycloak, Google, kubectl login, bastion hardening, configuration reference, troubleshooting) | licence, screenshots or a short demo if Florian wants one |
 | `/logiciel/the-art-of-kubernetes/` | live | real cover image (`cover:`), the personal trigger, writing organisation, a quote from the book |
 | `/motion/` | live, empty gallery | every render (thumbnail 16:9, video link, software, year) |
-| `/web/` | live, six references with home-page captures, then the Mocassin ouvert showcase | year and stack of each site (only studio-xci.fr and the showcase have one), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), any other site made for friends or associations |
+| `/web/` | live, six references with home-page captures, then the Mocassin ouvert showcase and the Météo glisse dashboard | year and stack of each site (only studio-xci.fr and the pages hosted here have one), hydrocamp.fr capture (the site answered HTTP 502 to the capture machine), the dashboard's capture (the forecast API refused the capture machine: free quota used up), any other site made for friends or associations |
 | `/web/mocassin-ouvert/` | live showcase: the design export's 3D product page (gender, carousel of the three foot shapes with the neighbours as sketches, size, views, order button in demo mode) | the price (the mockup's `[PRIX] €`), the friend's brand name if it should replace « Mocassin ouvert » |
+| `/web/meteo/` | live dashboard: Nantes today vs normals and last year, wind tomorrow at Mazerolles and Saint-Brevin, surf tomorrow at Saint-Gilles | Florian's check of the spots and of the surf grid (open question 12), its capture and social card (live data only) |
 | `/others/` | live | — |
 | `/others/shaper/` | live | materials actually used, process details, photos |
 
@@ -59,6 +60,14 @@
     repository has no `LICENSE` file, so the page only says the code is on
     GitHub. Should the page say more about other OpenID Connect providers
     (the configuration accepts them, only Keycloak and Google are documented)?
+
+12. Météo glisse: is the Mazerolles point right (47.364 N, 1.494 W, halfway
+    between Sucé-sur-Erdre and Petit-Mars; the geocoder has no Mazerolles on
+    the Erdre)? Should Saint-Brevin use a beach point instead of the commune's
+    coordinates? Which Saint-Gilles spot, and is the offshore wind from the
+    ENE (60°) right for it? Are the surf grid's thresholds (0.5 / 0.8 / 2.5 /
+    3.5 m, 7 / 10 s, wind limits) the ones Florian surfs by, and should the
+    tide count?
 
 ## Sources of the facts already published
 
@@ -131,3 +140,14 @@
   by one simpler, high-output, quality top section; asked whether a 1.2 kHz
   crossover would help (documented: it is a DSP setting, recommended as the
   starting point).
+- Météo glisse — Open-Meteo's documentation (forecast, marine and historical
+  APIs: parameter names, best-match models for France, ERA5-Seamless), its
+  terms (non-commercial use, 10 000 calls a day per IP) and licence (CC BY
+  4.0, link next to the data); coordinates of Nantes, Saint-Brevin-les-Pins,
+  Saint-Gilles-Croix-de-Vie, Sucé-sur-Erdre and Petit-Mars from its
+  geocoding API (GeoNames); the marine API's answer for Saint-Gilles
+  (variables available, grid point); the normals from `scripts/meteo/`
+  (ERA5-Land and ERA5 on Open-Meteo's open data). The spots are Florian's
+  brief (Nantes, Mazerolles, Saint-Brevin-les-Pins, Saint-Gilles-Croix-de-Vie);
+  the surf grid and the offshore direction are working assumptions until he
+  confirms them (open question 12).
